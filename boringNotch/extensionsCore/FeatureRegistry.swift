@@ -74,6 +74,14 @@ final class FeatureRegistry: ObservableObject {
         setTabs([], ownedBy: featureID)
     }
 
+    /// Attach or remove a settings view on an extension-owned feature (used
+    /// when an extension announces a remote settings scene).
+    func setSettingsView(_ view: (() -> AnyView)?, ownedBy featureID: String) {
+        guard let index = features.firstIndex(where: { $0.id == featureID }) else { return }
+        features[index].settingsView = view
+        objectWillChange.send()
+    }
+
     func updatePanelHeight(_ height: CGFloat, tabID: NotchTabID, ownerID: String) {
         guard let featureIndex = features.firstIndex(where: { $0.id == ownerID }),
               let tabIndex = features[featureIndex].tabs.firstIndex(where: { $0.id == tabID })

@@ -321,4 +321,21 @@ extension ExtensionSession: NotchExtensionHostXPC {
             BoringViewCoordinator.shared.extensionGestureSuppression = suppressed
         }
     }
+
+    nonisolated func setSettingsSceneAvailable(_ available: Bool) {
+        Task { @MainActor in
+            let identity = self.identity
+            FeatureRegistry.shared.setSettingsView(
+                available
+                    ? {
+                        AnyView(
+                            RemoteSceneView(identity: identity, sceneID: NotchExtensionScenes.settingsMain)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        )
+                    }
+                    : nil,
+                ownedBy: identity.bundleIdentifier
+            )
+        }
+    }
 }

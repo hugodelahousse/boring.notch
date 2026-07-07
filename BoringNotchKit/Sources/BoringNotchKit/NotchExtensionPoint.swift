@@ -22,4 +22,7 @@ public enum NotchExtensionScenes {
     public static let activityRight = "activity.right"
     /// The extension's open-notch tab content.
     public static let tabMain = "tab.main"
+    /// The extension's settings pane, shown from its card in the host's
+    /// Extensions settings (announce with setSettingsSceneAvailable).
+    public static let settingsMain = "settings.main"
 }

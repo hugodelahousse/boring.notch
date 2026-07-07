@@ -23,6 +23,10 @@ import Foundation
     /// Suppress the host's notch pan/scroll gestures while extension content
     /// needs scroll input (e.g. a scrolling list in its tab).
     func setGestureSuppression(_ suppressed: Bool)
+    /// Announce that the extension provides a settings scene
+    /// (NotchExtensionScenes.settingsMain); the host adds a configure button
+    /// to the extension's card in its Extensions settings pane.
+    func setSettingsSceneAvailable(_ available: Bool)
 }
 
 /// Exported by the extension on the control connection; called by the host.

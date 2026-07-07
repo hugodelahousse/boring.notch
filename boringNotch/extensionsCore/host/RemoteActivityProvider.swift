@@ -157,10 +157,16 @@ private struct RemoteSlotView: View {
                 }
                 if let timerEnd {
                     // Host-rendered live countdown: ticks without any XPC.
-                    Text(
-                        timerInterval: Date.now...Date(timeIntervalSince1970: timerEnd),
-                        countsDown: true
-                    )
+                    // A range with a past end date traps, so clamp: re-renders
+                    // can race the activity's expiry withdrawal.
+                    let end = Date(timeIntervalSince1970: timerEnd)
+                    Group {
+                        if end > Date.now {
+                            Text(timerInterval: Date.now...end, countsDown: true)
+                        } else {
+                            Text("0:00")
+                        }
+                    }
                     .font(.caption)
                     .monospacedDigit()
                     .lineLimit(1)

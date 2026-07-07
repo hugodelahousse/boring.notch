@@ -109,4 +109,8 @@ public final class NotchExtensionControl: NSObject, @unchecked Sendable {
     public func setGestureSuppression(_ suppressed: Bool) {
         host?.setGestureSuppression(suppressed)
     }
+
+    public func setSettingsSceneAvailable(_ available: Bool = true) {
+        host?.setSettingsSceneAvailable(available)
+    }
 }
