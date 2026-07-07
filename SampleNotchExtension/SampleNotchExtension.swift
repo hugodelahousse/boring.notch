@@ -82,9 +82,6 @@ final class SampleClientHandler: NSObject, NotchExtensionClientXPC, @unchecked S
                 NotchActivityRequest(
                     id: "sample.activity",
                     priority: .ambient,
-                    leftWidth: 26,
-                    rightWidth: 60,
-                    leftText: nil,
                     rightText: "Sample",
                     leftSymbol: "star.fill",
                     prefersDeclarativeRendering: true

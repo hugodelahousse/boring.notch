@@ -74,9 +74,14 @@ final class RemoteActivityProvider: NotchLiveActivityProvider {
         isPresented && ctx.vm.notchState == .closed && !ctx.vm.hideOnClosed
     }
 
+    /// Chin width can only be derived for remote scenes with declared widths;
+    /// intrinsic declarative content falls back to the standard chin (same as
+    /// the inline OSD does).
     func chinWidth(_ ctx: NotchRenderContext) -> CGFloat? {
-        ctx.vm.closedNotchSize.width + request.leftWidth + request.rightWidth
-            + 2 * liveActivityEdgeMargin
+        guard let leftWidth = request.leftWidth, let rightWidth = request.rightWidth else {
+            return nil
+        }
+        return ctx.vm.closedNotchSize.width + leftWidth + rightWidth + 2 * liveActivityEdgeMargin
     }
 
     /// Same straddle width as the music live activity, so slot content clears
@@ -90,52 +95,66 @@ final class RemoteActivityProvider: NotchLiveActivityProvider {
         )
     }
 
+    /// The window is centered on the hardware notch and the slot row centers
+    /// within it, so the straddle only stays over the notch when both sides
+    /// occupy equal width. Each side therefore reserves the larger of the two
+    /// intrinsic widths (a hidden twin of the opposite content), with its own
+    /// content hugging the notch edge.
     func leftContent(_ ctx: NotchRenderContext) -> AnyView {
-        slotContent(
-            width: request.leftWidth,
-            text: request.leftText,
-            symbol: request.leftSymbol,
-            sceneID: NotchExtensionScenes.activityLeft,
-            ctx: ctx
+        AnyView(
+            ZStack(alignment: .trailing) {
+                slotContent(side: .right, ctx: ctx).hidden()
+                slotContent(side: .left, ctx: ctx)
+            }
         )
     }
 
     func rightContent(_ ctx: NotchRenderContext) -> AnyView {
-        slotContent(
-            width: request.rightWidth,
-            text: request.rightText,
-            symbol: request.rightSymbol,
-            sceneID: NotchExtensionScenes.activityRight,
-            ctx: ctx
+        AnyView(
+            ZStack(alignment: .leading) {
+                slotContent(side: .left, ctx: ctx).hidden()
+                slotContent(side: .right, ctx: ctx)
+            }
         )
     }
 
     func slotSpacing(_ ctx: NotchRenderContext) -> CGFloat? { 0 }
 
-    private func slotContent(
-        width: Double, text: String?, symbol: String?, sceneID: String, ctx: NotchRenderContext
-    ) -> AnyView {
+    private enum Side { case left, right }
+
+    @ViewBuilder
+    private func slotContent(side: Side, ctx: NotchRenderContext) -> some View {
         let height = max(0, ctx.displayClosedNotchHeight - 8)
+        let text = side == .left ? request.leftText : request.rightText
+        let symbol = side == .left ? request.leftSymbol : request.rightSymbol
+        let declaredWidth = side == .left ? request.leftWidth : request.rightWidth
+
         if request.prefersDeclarativeRendering || text != nil || symbol != nil {
-            return AnyView(
-                HStack(spacing: 3) {
-                    if let symbol {
-                        Image(systemName: symbol)
-                            .foregroundStyle(.white)
-                    }
-                    if let text {
-                        Text(text)
-                            .font(.caption)
-                            .lineLimit(1)
-                            .foregroundStyle(.white)
-                    }
+            // Declarative content: intrinsic width, exactly the space it needs.
+            HStack(spacing: 3) {
+                if let symbol {
+                    Image(systemName: symbol)
+                        .foregroundStyle(.white)
                 }
-                .frame(width: width, height: height)
+                if let text {
+                    Text(text)
+                        .font(.caption)
+                        .lineLimit(1)
+                        .foregroundStyle(.white)
+                }
+            }
+            .fixedSize()
+            .frame(height: height)
+        } else {
+            // Remote scene: host cannot measure remote content, so the
+            // extension-declared width applies (default keeps it modest).
+            RemoteSceneView(
+                identity: identity,
+                sceneID: side == .left
+                    ? NotchExtensionScenes.activityLeft
+                    : NotchExtensionScenes.activityRight
             )
+            .frame(width: declaredWidth ?? 30, height: height)
         }
-        return AnyView(
-            RemoteSceneView(identity: identity, sceneID: sceneID)
-                .frame(width: width, height: height)
-        )
     }
 }

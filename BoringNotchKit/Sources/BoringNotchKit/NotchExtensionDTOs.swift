@@ -16,16 +16,23 @@ public enum NotchActivityPriorityDTO: Int, Codable, Sendable {
 }
 
 /// Request to present (or update) a closed-notch activity.
+///
+/// Declarative content (text/symbols) is sized by the host: it takes exactly
+/// the space it needs, kept clear of the hardware notch — extensions never
+/// compute slot geometry. Widths are declared only for remote scenes, whose
+/// content the host cannot measure synchronously.
 public struct NotchActivityRequest: Codable, Sendable {
     /// Stable identifier, unique within the extension.
     public var id: String
     public var priority: NotchActivityPriorityDTO
     /// Auto-withdraw after this many milliseconds; nil = persistent.
     public var durationMs: Int?
-    /// Width in points of the content left of the notch.
-    public var leftWidth: Double
-    /// Width in points of the content right of the notch.
-    public var rightWidth: Double
+    /// Width in points of a remote scene left of the notch. Ignored (leave
+    /// nil) for declarative content, which sizes intrinsically.
+    public var leftWidth: Double?
+    /// Width in points of a remote scene right of the notch. Ignored (leave
+    /// nil) for declarative content, which sizes intrinsically.
+    public var rightWidth: Double?
     /// Fallback text rendered by the host when remote scenes are unavailable
     /// (also used by hosts that render activities declaratively).
     public var leftText: String?
@@ -41,8 +48,8 @@ public struct NotchActivityRequest: Codable, Sendable {
         id: String,
         priority: NotchActivityPriorityDTO = .ambient,
         durationMs: Int? = nil,
-        leftWidth: Double = 30,
-        rightWidth: Double = 30,
+        leftWidth: Double? = nil,
+        rightWidth: Double? = nil,
         leftText: String? = nil,
         rightText: String? = nil,
         leftSymbol: String? = nil,
