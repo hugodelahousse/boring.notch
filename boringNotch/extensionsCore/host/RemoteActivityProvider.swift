@@ -134,9 +134,32 @@ private struct RemoteSlotView: View {
 
     var body: some View {
         ZStack {
-            slotContent(side: side == .left ? .right : .left).hidden()
+            balancer(opposite: side == .left ? .right : .left)
             slotContent(side: side)
         }
+    }
+
+    /// Reserves the opposite side's width so both slots match (keeping the
+    /// straddle centered over the notch). Declarative content balances with a
+    /// hidden twin; remote scenes must NOT be instantiated twice, so their
+    /// declared width is reserved with a clear spacer instead.
+    @ViewBuilder
+    private func balancer(opposite: Side) -> some View {
+        if isDeclarative(side: opposite) {
+            slotContent(side: opposite).hidden()
+        } else {
+            let request = provider.request
+            let width = opposite == .left ? request.leftWidth : request.rightWidth
+            Color.clear.frame(width: width ?? 30, height: 1)
+        }
+    }
+
+    private func isDeclarative(side: Side) -> Bool {
+        let request = provider.request
+        let text = side == .left ? request.leftText : request.rightText
+        let symbol = side == .left ? request.leftSymbol : request.rightSymbol
+        let timerEnd = side == .right ? request.timerEndDate : nil
+        return request.prefersDeclarativeRendering || text != nil || symbol != nil || timerEnd != nil
     }
 
     @ViewBuilder
