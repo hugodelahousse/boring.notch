@@ -249,7 +249,21 @@ final class DebugBridge {
         let coordinator = BoringViewCoordinator.shared
         let vm = primaryViewModel
         let peek = coordinator.sneakPeekState(for: vm?.screenUUID)
+        var inlineActivity = ""
+        var belowActivity = ""
+        if let vm {
+            let ctx = NotchRenderContext(
+                vm: vm,
+                coordinator: coordinator,
+                displayClosedNotchHeight: vm.effectiveClosedNotchHeight == 0 ? 10 : vm.effectiveClosedNotchHeight,
+                cornerRadiusScaleFactor: nil
+            )
+            inlineActivity = NotchActivityArbiter.shared.inlineOccupant(ctx)?.id ?? ""
+            belowActivity = NotchActivityArbiter.shared.belowOccupant(ctx)?.id ?? ""
+        }
         reply(seq: seq, extra: [
+            "inlineActivity": inlineActivity,
+            "belowActivity": belowActivity,
             "notchState": vm.map { String(describing: $0.notchState) } ?? "unknown",
             "tab": String(describing: coordinator.currentView),
             "sneakPeek": ["show": peek.show, "type": String(describing: peek.type)],

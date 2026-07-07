@@ -484,6 +484,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // notch windows have been created/cleaned up
         coordinator.applyOSDSources()
 
+        BuiltInActivityProviders.registerAll()
+
         #if DEBUG
         DebugBridge.shared.start(delegate: self)
         #endif
