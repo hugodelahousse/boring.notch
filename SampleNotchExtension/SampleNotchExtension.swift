@@ -87,6 +87,36 @@ final class SampleClientHandler: NSObject, NotchExtensionClientXPC, @unchecked S
                     prefersDeclarativeRendering: true
                 )
             )
+            await self.notificationLoop()
+        }
+    }
+
+    /// Demo notification stream: a transient higher-priority activity every
+    /// minute with rotating content. Exercises preemption of the persistent
+    /// activity, per-activity expiry, and resurfacing.
+    private func notificationLoop() async {
+        let messages: [(symbol: String, text: String)] = [
+            ("bell.fill", "Ding! A notification"),
+            ("envelope.fill", "You have mail"),
+            ("cloud.rain.fill", "Rain in 10 minutes"),
+            ("bolt.fill", "Build finished"),
+            ("flame.fill", "Server on fire (jk)"),
+        ]
+        var index = 0
+        while true {
+            try? await Task.sleep(for: .seconds(60))
+            let message = messages[index % messages.count]
+            index += 1
+            _ = await NotchExtensionControl.shared.presentActivity(
+                NotchActivityRequest(
+                    id: "sample.notification",
+                    priority: .notification,
+                    durationMs: 5000,
+                    rightText: message.text,
+                    leftSymbol: message.symbol,
+                    prefersDeclarativeRendering: true
+                )
+            )
         }
     }
 

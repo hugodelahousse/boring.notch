@@ -102,7 +102,7 @@ final class RemoteActivityProvider: NotchLiveActivityProvider {
     /// content hugging the notch edge.
     func leftContent(_ ctx: NotchRenderContext) -> AnyView {
         AnyView(
-            ZStack(alignment: .trailing) {
+            ZStack {
                 slotContent(side: .right, ctx: ctx).hidden()
                 slotContent(side: .left, ctx: ctx)
             }
@@ -111,7 +111,7 @@ final class RemoteActivityProvider: NotchLiveActivityProvider {
 
     func rightContent(_ ctx: NotchRenderContext) -> AnyView {
         AnyView(
-            ZStack(alignment: .leading) {
+            ZStack {
                 slotContent(side: .left, ctx: ctx).hidden()
                 slotContent(side: .right, ctx: ctx)
             }

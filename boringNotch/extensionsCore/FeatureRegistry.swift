@@ -62,7 +62,10 @@ final class FeatureRegistry: ObservableObject {
     /// Replace the tabs contributed by a feature (used by the extension host
     /// when an extension registers its tabs over XPC).
     func setTabs(_ tabs: [NotchTabDescriptor], ownedBy featureID: String) {
-        guard let index = features.firstIndex(where: { $0.id == featureID }) else { return }
+        guard let index = features.firstIndex(where: { $0.id == featureID }) else {
+            NSLog("[FeatureRegistry] setTabs: no feature registered with id %@", featureID)
+            return
+        }
         features[index].tabs = tabs
         objectWillChange.send()
     }

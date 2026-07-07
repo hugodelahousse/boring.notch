@@ -282,7 +282,11 @@ extension ExtensionSession: NotchExtensionHostXPC {
 
     nonisolated func registerTabs(_ tabsJSON: Data) {
         Task { @MainActor in
-            guard let tabs = try? JSONDecoder().decode([NotchTabInfo].self, from: tabsJSON) else { return }
+            guard let tabs = try? JSONDecoder().decode([NotchTabInfo].self, from: tabsJSON) else {
+                NSLog("[ExtensionHost] registerTabs: decode failed (%d bytes)", tabsJSON.count)
+                return
+            }
+            NSLog("[ExtensionHost] registerTabs: %@", tabs.map(\.id).joined(separator: ", "))
             let identity = self.identity
             let descriptors = tabs.map { tab in
                 NotchTabDescriptor(
@@ -297,14 +301,14 @@ extension ExtensionSession: NotchExtensionHostXPC {
                     )
                 }
             }
-            FeatureRegistry.shared.setTabs(descriptors, ownedBy: identity.id)
+            FeatureRegistry.shared.setTabs(descriptors, ownedBy: identity.bundleIdentifier)
         }
     }
 
     nonisolated func setPanelHeight(_ height: Double, forTab tabID: String) {
         Task { @MainActor in
             FeatureRegistry.shared.updatePanelHeight(
-                min(CGFloat(height), 500), tabID: NotchTabID(rawValue: tabID), ownerID: self.identity.id
+                min(CGFloat(height), 500), tabID: NotchTabID(rawValue: tabID), ownerID: self.identity.bundleIdentifier
             )
         }
     }
