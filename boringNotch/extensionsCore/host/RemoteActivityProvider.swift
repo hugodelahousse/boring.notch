@@ -12,15 +12,18 @@ import ExtensionFoundation
 import SwiftUI
 
 @MainActor
-final class RemoteActivityProvider: NotchLiveActivityProvider {
+final class RemoteActivityProvider: NotchLiveActivityProvider, ObservableObject {
     let id: String
     let surface: NotchActivitySurface = .inlineChin
 
-    private(set) var request: NotchActivityRequest
-    private let identity: AppExtensionIdentity
+    /// Published so slot views observing this provider re-render on updates
+    /// even when SwiftUI skips re-evaluating ancestor views (the provider
+    /// reference itself never changes, so parent diffing can't see updates).
+    @Published private(set) var request: NotchActivityRequest
+    fileprivate let identity: AppExtensionIdentity
     private var expiryTask: Task<Void, Never>?
     private let onExpire: (String) -> Void
-    private(set) var isPresented = true
+    @Published private(set) var isPresented = true
 
     init(
         id: String,
@@ -105,48 +108,64 @@ final class RemoteActivityProvider: NotchLiveActivityProvider {
         )
     }
 
-    /// The window is centered on the hardware notch and the slot row centers
-    /// within it, so the straddle only stays over the notch when both sides
-    /// occupy equal width. Each side therefore reserves the larger of the two
-    /// intrinsic widths (a hidden twin of the opposite content), with its own
-    /// content hugging the notch edge.
     func leftContent(_ ctx: NotchRenderContext) -> AnyView {
-        AnyView(
-            ZStack {
-                slotContent(side: .right, ctx: ctx).hidden()
-                slotContent(side: .left, ctx: ctx)
-            }
-        )
+        AnyView(RemoteSlotView(provider: self, side: .left, ctx: ctx))
     }
 
     func rightContent(_ ctx: NotchRenderContext) -> AnyView {
-        AnyView(
-            ZStack {
-                slotContent(side: .left, ctx: ctx).hidden()
-                slotContent(side: .right, ctx: ctx)
-            }
-        )
+        AnyView(RemoteSlotView(provider: self, side: .right, ctx: ctx))
     }
 
     func slotSpacing(_ ctx: NotchRenderContext) -> CGFloat? { 0 }
+}
 
-    private enum Side { case left, right }
+/// One side of a remote activity. Observes the provider directly so request
+/// updates re-render regardless of ancestor view diffing. The window is
+/// centered on the hardware notch and the slot row centers within it, so the
+/// straddle only stays over the notch when both sides occupy equal width —
+/// each side reserves the larger of the two intrinsic widths (a hidden twin
+/// of the opposite content) with its own content centered in that space.
+private struct RemoteSlotView: View {
+    @ObservedObject var provider: RemoteActivityProvider
+    let side: Side
+    let ctx: NotchRenderContext
+
+    enum Side { case left, right }
+
+    var body: some View {
+        ZStack {
+            slotContent(side: side == .left ? .right : .left).hidden()
+            slotContent(side: side)
+        }
+    }
 
     @ViewBuilder
-    private func slotContent(side: Side, ctx: NotchRenderContext) -> some View {
+    private func slotContent(side: Side) -> some View {
+        let request = provider.request
         let height = max(0, ctx.displayClosedNotchHeight - 8)
         let text = side == .left ? request.leftText : request.rightText
         let symbol = side == .left ? request.leftSymbol : request.rightSymbol
         let declaredWidth = side == .left ? request.leftWidth : request.rightWidth
+        let timerEnd = side == .right ? request.timerEndDate : nil
 
-        if request.prefersDeclarativeRendering || text != nil || symbol != nil {
+        if request.prefersDeclarativeRendering || text != nil || symbol != nil || timerEnd != nil {
             // Declarative content: intrinsic width, exactly the space it needs.
             HStack(spacing: 3) {
                 if let symbol {
                     Image(systemName: symbol)
                         .foregroundStyle(.white)
                 }
-                if let text {
+                if let timerEnd {
+                    // Host-rendered live countdown: ticks without any XPC.
+                    Text(
+                        timerInterval: Date.now...Date(timeIntervalSince1970: timerEnd),
+                        countsDown: true
+                    )
+                    .font(.caption)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .foregroundStyle(.white)
+                } else if let text {
                     Text(text)
                         .font(.caption)
                         .lineLimit(1)
@@ -159,7 +178,7 @@ final class RemoteActivityProvider: NotchLiveActivityProvider {
             // Remote scene: host cannot measure remote content, so the
             // extension-declared width applies (default keeps it modest).
             RemoteSceneView(
-                identity: identity,
+                identity: provider.identity,
                 sceneID: side == .left
                     ? NotchExtensionScenes.activityLeft
                     : NotchExtensionScenes.activityRight

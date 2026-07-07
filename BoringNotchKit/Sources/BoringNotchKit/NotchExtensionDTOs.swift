@@ -40,6 +40,11 @@ public struct NotchActivityRequest: Codable, Sendable {
     /// SF Symbol names rendered by the host as declarative fallback.
     public var leftSymbol: String?
     public var rightSymbol: String?
+    /// Unix timestamp (seconds): the host renders a live countdown to this
+    /// date in the right slot — post once, no per-second updates needed, and
+    /// it keeps ticking even if the extension process is suspended. Combine
+    /// with durationMs to be notified (activityDidExpire) when it ends.
+    public var timerEndDate: Double?
     /// Prefer host-rendered text/symbols over remote scenes even when remote
     /// rendering is available. Lighter-weight for simple status content.
     public var prefersDeclarativeRendering: Bool
@@ -54,6 +59,7 @@ public struct NotchActivityRequest: Codable, Sendable {
         rightText: String? = nil,
         leftSymbol: String? = nil,
         rightSymbol: String? = nil,
+        timerEndDate: Double? = nil,
         prefersDeclarativeRendering: Bool = false
     ) {
         self.id = id
@@ -65,6 +71,7 @@ public struct NotchActivityRequest: Codable, Sendable {
         self.rightText = rightText
         self.leftSymbol = leftSymbol
         self.rightSymbol = rightSymbol
+        self.timerEndDate = timerEndDate
         self.prefersDeclarativeRendering = prefersDeclarativeRendering
     }
 }

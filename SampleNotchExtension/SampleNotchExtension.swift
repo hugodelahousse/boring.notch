@@ -81,7 +81,15 @@ final class SampleClientHandler: NSObject, NotchExtensionClientXPC, @unchecked S
         controlConnected()
     }
 
-    func activityDidExpire(_ activityID: String) {}
+    /// The host withdrew the countdown at zero: post the completion
+    /// notification. Delivered over XPC, so it wakes the extension process
+    /// even if it was suspended during a long timer.
+    func activityDidExpire(_ activityID: String) {
+        guard activityID.hasSuffix("sample.timer") else { return }
+        Task { @MainActor in
+            TimerEngine.shared.handleTimerCompleted()
+        }
+    }
 }
 
 // MARK: - Timer engine
@@ -97,12 +105,20 @@ final class TimerEngine: ObservableObject {
     }
 
     @Published private(set) var phase: Phase = .idle
-    @Published private(set) var remaining: TimeInterval = 0
     @Published var selectedMinutes: Int = 5
-
-    private var tickTask: Task<Void, Never>?
+    /// While running: the countdown target. While paused: nil (remaining holds).
+    @Published private(set) var endDate: Date?
+    @Published private(set) var pausedRemaining: TimeInterval = 0
 
     private init() {}
+
+    var remaining: TimeInterval {
+        switch phase {
+        case .idle: return 0
+        case .paused: return pausedRemaining
+        case .running: return max(0, endDate?.timeIntervalSinceNow ?? 0)
+        }
+    }
 
     var remainingLabel: String {
         let total = max(0, Int(remaining.rounded()))
@@ -110,60 +126,44 @@ final class TimerEngine: ObservableObject {
     }
 
     func start() {
-        remaining = TimeInterval(selectedMinutes * 60)
-        phase = .running
-        publishActivity()
-        startTicking()
+        beginRunning(duration: TimeInterval(selectedMinutes * 60))
     }
 
     func pause() {
         guard phase == .running else { return }
+        pausedRemaining = remaining
+        endDate = nil
         phase = .paused
-        tickTask?.cancel()
-        publishActivity()
+        Task {
+            _ = await NotchExtensionControl.shared.presentActivity(
+                NotchActivityRequest(
+                    id: "sample.timer",
+                    priority: .ambient,
+                    rightText: "⏸ \(remainingLabel)",
+                    leftSymbol: "timer",
+                    prefersDeclarativeRendering: true
+                )
+            )
+        }
     }
 
     func resume() {
         guard phase == .paused else { return }
-        phase = .running
-        publishActivity()
-        startTicking()
+        beginRunning(duration: pausedRemaining)
     }
 
     func stop() {
-        tickTask?.cancel()
         phase = .idle
-        remaining = 0
+        endDate = nil
         NotchExtensionControl.shared.withdrawActivity(id: "sample.timer")
     }
 
-    private func startTicking() {
-        tickTask?.cancel()
-        tickTask = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(1))
-                guard let self, !Task.isCancelled else { return }
-                self.tick()
-            }
-        }
-    }
-
-    private func tick() {
+    /// Called when the host reports the countdown activity expired at zero.
+    func handleTimerCompleted() {
         guard phase == .running else { return }
-        remaining -= 1
-        if remaining <= 0 {
-            finish()
-        } else {
-            publishActivity()
-        }
-    }
-
-    private func finish() {
-        tickTask?.cancel()
         phase = .idle
-        remaining = 0
+        endDate = nil
         Task {
-            NotchExtensionControl.shared.withdrawActivity(id: "sample.timer")
             // Standard transient notification: shows briefly, then collapses.
             _ = await NotchExtensionControl.shared.presentActivity(
                 NotchActivityRequest(
@@ -178,16 +178,22 @@ final class TimerEngine: ObservableObject {
         }
     }
 
-    /// Persistent countdown activity, updated once per second.
-    private func publishActivity() {
-        let label = phase == .paused ? "⏸ \(remainingLabel)" : remainingLabel
+    /// Posts the countdown ONCE: the host renders the live ticking natively
+    /// (timerEndDate) and auto-withdraws at zero (durationMs), notifying us
+    /// via activityDidExpire. No per-second traffic, and the countdown keeps
+    /// running even if this process is suspended.
+    private func beginRunning(duration: TimeInterval) {
+        let end = Date.now.addingTimeInterval(duration)
+        endDate = end
+        phase = .running
         Task {
             _ = await NotchExtensionControl.shared.presentActivity(
                 NotchActivityRequest(
                     id: "sample.timer",
                     priority: .ambient,
-                    rightText: label,
+                    durationMs: Int(duration * 1000),
                     leftSymbol: "timer",
+                    timerEndDate: end.timeIntervalSince1970,
                     prefersDeclarativeRendering: true
                 )
             )
@@ -266,10 +272,16 @@ private struct RunningTimerView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Text(engine.remainingLabel)
-                .font(.system(size: 40, weight: .semibold, design: .rounded))
-                .monospacedDigit()
-                .foregroundStyle(.white)
+            Group {
+                if engine.phase == .running, let end = engine.endDate {
+                    Text(timerInterval: Date.now...end, countsDown: true)
+                } else {
+                    Text(engine.remainingLabel)
+                }
+            }
+            .font(.system(size: 40, weight: .semibold, design: .rounded))
+            .monospacedDigit()
+            .foregroundStyle(.white)
 
             Text(engine.phase == .paused ? "Paused" : "Running")
                 .font(.caption)
