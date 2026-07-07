@@ -79,6 +79,22 @@ final class DebugBridge {
             replyState(seq: seq)
         case "windowInfo":
             replyWindowInfo(seq: seq)
+        case "openSettings":
+            SettingsWindowController.shared.showWindow()
+            reply(seq: seq)
+        case "extensions":
+            if let action = command["action"] as? String,
+               action == "enable" || action == "disable",
+               let id = command["id"] as? String
+            {
+                if let feature = FeatureRegistry.shared.feature(id: id) {
+                    feature.setEnabled(action == "enable")
+                } else {
+                    reply(seq: seq, extra: ["ok": false, "error": "unknown feature id"])
+                    return
+                }
+            }
+            reply(seq: seq, extra: ["extensions": NotchExtensionHostManager.shared.debugSnapshot])
         default:
             reply(seq: seq, extra: ["ok": false, "error": "unknown cmd \(cmd)"])
         }

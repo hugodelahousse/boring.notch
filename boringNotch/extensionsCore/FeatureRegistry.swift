@@ -56,4 +56,26 @@ final class FeatureRegistry: ObservableObject {
     var homeWidgets: [NotchHomeWidgetDescriptor] {
         features.filter { $0.isEnabled() }.flatMap(\.homeWidgets)
     }
+
+    // MARK: - Extension-owned tabs
+
+    /// Replace the tabs contributed by a feature (used by the extension host
+    /// when an extension registers its tabs over XPC).
+    func setTabs(_ tabs: [NotchTabDescriptor], ownedBy featureID: String) {
+        guard let index = features.firstIndex(where: { $0.id == featureID }) else { return }
+        features[index].tabs = tabs
+        objectWillChange.send()
+    }
+
+    func removeTabs(ownedBy featureID: String) {
+        setTabs([], ownedBy: featureID)
+    }
+
+    func updatePanelHeight(_ height: CGFloat, tabID: NotchTabID, ownerID: String) {
+        guard let featureIndex = features.firstIndex(where: { $0.id == ownerID }),
+              let tabIndex = features[featureIndex].tabs.firstIndex(where: { $0.id == tabID })
+        else { return }
+        features[featureIndex].tabs[tabIndex].panelHeight = height
+        objectWillChange.send()
+    }
 }

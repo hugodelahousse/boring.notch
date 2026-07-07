@@ -304,6 +304,12 @@ extension Defaults.Keys {
     static let osdBrightnessSource = Key<OSDControlSource>("osdBrightnessSource", default: .builtin)
     static let osdVolumeSource = Key<OSDControlSource>("osdVolumeSource", default: .builtin)
     
+    // MARK: Extensions
+    /// Enable state per discovered ExtensionKit extension, keyed by identity id.
+    static let enabledNotchExtensions = Key<[String: Bool]>("enabledNotchExtensions", default: [:])
+    /// Whether extensions may open/close the notch via requestNotch.
+    static let allowExtensionsToOpenNotch = Key<Bool>("allowExtensionsToOpenNotch", default: true)
+
     // MARK: Shelf
     static let boringShelf = Key<Bool>("boringShelf", default: true)
     static let openShelfByDefault = Key<Bool>("openShelfByDefault", default: true)

@@ -486,6 +486,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         BuiltInActivityProviders.registerAll()
         BuiltInFeatures.registerAll()
+        NotchExtensionHostManager.shared.start(delegate: self)
 
         #if DEBUG
         DebugBridge.shared.start(delegate: self)

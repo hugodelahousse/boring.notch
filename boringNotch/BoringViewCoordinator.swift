@@ -97,6 +97,9 @@ class BoringViewCoordinator: ObservableObject {
     @Published var selectedScreenUUID: String = NSScreen.main?.displayUUID ?? ""
 
     @Published var optionKeyPressed: Bool = true
+    /// Set over XPC by extensions whose tab content needs scroll input; gates
+    /// the notch pan gestures while true.
+    @Published var extensionGestureSuppression: Bool = false
     private var accessibilityObserver: Any?
     private var osdReplacementCancellable: AnyCancellable?
     private var boringShelfCancellable: AnyCancellable?

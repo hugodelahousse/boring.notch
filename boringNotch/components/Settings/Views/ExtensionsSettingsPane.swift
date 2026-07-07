@@ -7,6 +7,7 @@
 //  the feature's own settings pane.
 //
 
+import ExtensionKit
 import SwiftUI
 
 struct ExtensionsSettingsPane: View {
@@ -28,6 +29,16 @@ struct ExtensionsSettingsPane: View {
                 Text("Features")
             } footer: {
                 Text("Third-party extensions will appear here once installed.")
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                ExtensionBrowserView()
+                    .frame(minHeight: 180)
+            } header: {
+                Text("Installed Extensions")
+            } footer: {
+                Text("Extensions from other apps must be enabled here before boring.notch can use them.")
                     .foregroundStyle(.secondary)
             }
         }
@@ -52,6 +63,16 @@ struct ExtensionsSettingsPane: View {
             }
         }
     }
+}
+
+/// System-provided browser where users enable/disable extensions contributed
+/// by other apps for our extension point.
+private struct ExtensionBrowserView: NSViewControllerRepresentable {
+    func makeNSViewController(context: Context) -> EXAppExtensionBrowserViewController {
+        EXAppExtensionBrowserViewController()
+    }
+
+    func updateNSViewController(_ controller: EXAppExtensionBrowserViewController, context: Context) {}
 }
 
 private struct FeatureRow: View {

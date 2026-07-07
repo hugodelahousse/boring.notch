@@ -4,6 +4,23 @@
 <dict>
 	<key>CFBundleAllowMixedLocalizations</key>
 	<true/>
+	<key>NSExtensionSDK</key>
+	<dict>
+		<key>theboringteam.boringnotch.extension</key>
+		<dict>
+			<key>NSExtensionPointIdentifier</key>
+			<string>theboringteam.boringnotch.extension</string>
+			<key>EXExtensionPointIsPublic</key>
+			<true/>
+			<key>EXExtensionPointConfiguration</key>
+			<dict>
+				<key>EXPresentsUserInterface</key>
+				<true/>
+				<key>EXRequiredEntitlements</key>
+				<dict/>
+			</dict>
+		</dict>
+	</dict>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

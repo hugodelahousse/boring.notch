@@ -29,6 +29,12 @@ final class NotchActivityArbiter {
         providers.append(provider)
     }
 
+    func unregister(id: String) {
+        providers.removeAll { $0.id == id }
+        lastActivated[id] = nil
+        wasActive.remove(id)
+    }
+
     /// The winning occupant for the chin row of the given window, or nil when
     /// nothing is eligible (empty notch / open notch).
     func inlineOccupant(_ ctx: NotchRenderContext) -> (any NotchLiveActivityProvider)? {

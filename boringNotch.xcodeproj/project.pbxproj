@@ -87,10 +87,17 @@
 		DDB6000000000000000000D4 /* FeatureRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000D3 /* FeatureRegistry.swift */; };
 		DDB6000000000000000000D6 /* BuiltInFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000D5 /* BuiltInFeatures.swift */; };
 		DDB6000000000000000000D8 /* ExtensionsSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000D7 /* ExtensionsSettingsPane.swift */; };
+		DDB6000000000000000000DA /* NotchExtensionHostManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000D9 /* NotchExtensionHostManager.swift */; };
+		DDB6000000000000000000DC /* RemoteActivityProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000DB /* RemoteActivityProvider.swift */; };
+		DDB6000000000000000000DE /* RemoteSceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000DD /* RemoteSceneView.swift */; };
 		11DB267D2EDD0CDF001EA0CF /* MediaSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11DB266E2EDD0CDF001EA0CF /* MediaSettingsView.swift */; };
 		11EFCD702E8E92D600D0B974 /* ShelfItemViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11EFCD6F2E8E92D600D0B974 /* ShelfItemViewModel.swift */; };
 		11F747CE2EC75CEA00F841DB /* DragPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F747CD2EC75CEA00F841DB /* DragPreviewView.swift */; };
 		11F7485B2EC9AABA00F841DB /* BoringNotchXPCHelper.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = 11F7484F2EC9AABA00F841DB /* BoringNotchXPCHelper.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DDB6000000000000000000E2 /* SampleNotchExtension.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000E1 /* SampleNotchExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DDB6000000000000000000F4 /* theboringteam.boringnotch.extension.appextensionpoint in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000F3 /* theboringteam.boringnotch.extension.appextensionpoint */; };
+		DDB6000000000000000000E8 /* BoringNotchKit in Frameworks */ = {isa = PBXBuildFile; productRef = DDB6000000000000000000E7 /* BoringNotchKit */; };
+		DDB6000000000000000000EA /* BoringNotchKit in Frameworks */ = {isa = PBXBuildFile; productRef = DDB6000000000000000000E9 /* BoringNotchKit */; };
 		11F748682EC9AC9600F841DB /* BoringNotchXPCHelperProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F748652EC9AC9600F841DB /* BoringNotchXPCHelperProtocol.swift */; };
 		11F748692EC9AC9600F841DB /* XPCHelperClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F748662EC9AC9600F841DB /* XPCHelperClient.swift */; };
 		11F748732EC9DA9300F841DB /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 11F748722EC9DA9300F841DB /* Lottie */; };
@@ -177,6 +184,13 @@
 			remoteGlobalIDString = 11F7484E2EC9AABA00F841DB;
 			remoteInfo = BoringNotchXPCHelper;
 		};
+		DDB6000000000000000000E4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 14CEF40A2C5CAED200855D72 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DDB6000000000000000000E0;
+			remoteInfo = SampleNotchExtension;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -189,6 +203,18 @@
 				11F7485B2EC9AABA00F841DB /* BoringNotchXPCHelper.xpc in Embed XPC Services */,
 			);
 			name = "Embed XPC Services";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DDB6000000000000000000E3 /* Embed ExtensionKit Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(EXTENSIONS_FOLDER_PATH)";
+			dstSubfolderSpec = 16;
+			files = (
+				DDB6000000000000000000E2 /* SampleNotchExtension.appex in Embed ExtensionKit Extensions */,
+				DDB6000000000000000000F4 /* theboringteam.boringnotch.extension.appextensionpoint in Embed ExtensionKit Extensions */,
+			);
+			name = "Embed ExtensionKit Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		B1ECFA062C6FE58A002ACD87 /* Embed Frameworks */ = {
@@ -276,6 +302,9 @@
 		DDB6000000000000000000D3 /* FeatureRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureRegistry.swift; sourceTree = "<group>"; };
 		DDB6000000000000000000D5 /* BuiltInFeatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuiltInFeatures.swift; sourceTree = "<group>"; };
 		DDB6000000000000000000D7 /* ExtensionsSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionsSettingsPane.swift; sourceTree = "<group>"; };
+		DDB6000000000000000000D9 /* NotchExtensionHostManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchExtensionHostManager.swift; sourceTree = "<group>"; };
+		DDB6000000000000000000DB /* RemoteActivityProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteActivityProvider.swift; sourceTree = "<group>"; };
+		DDB6000000000000000000DD /* RemoteSceneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteSceneView.swift; sourceTree = "<group>"; };
 		11DB266E2EDD0CDF001EA0CF /* MediaSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaSettingsView.swift; sourceTree = "<group>"; };
 		11DB266F2EDD0CDF001EA0CF /* SettingsHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsHelpers.swift; sourceTree = "<group>"; };
 		11DB26702EDD0CDF001EA0CF /* ShelfSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfSettingsView.swift; sourceTree = "<group>"; };
@@ -283,6 +312,8 @@
 		11EFCD6F2E8E92D600D0B974 /* ShelfItemViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfItemViewModel.swift; sourceTree = "<group>"; };
 		11F747CD2EC75CEA00F841DB /* DragPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragPreviewView.swift; sourceTree = "<group>"; };
 		11F7484F2EC9AABA00F841DB /* BoringNotchXPCHelper.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = BoringNotchXPCHelper.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
+		DDB6000000000000000000E1 /* SampleNotchExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = SampleNotchExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		DDB6000000000000000000F3 /* theboringteam.boringnotch.extension.appextensionpoint */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = theboringteam.boringnotch.extension.appextensionpoint; sourceTree = "<group>"; };
 		11F748652EC9AC9600F841DB /* BoringNotchXPCHelperProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoringNotchXPCHelperProtocol.swift; sourceTree = "<group>"; };
 		11F748662EC9AC9600F841DB /* XPCHelperClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XPCHelperClient.swift; sourceTree = "<group>"; };
 		11F748812ECB07A400F841DB /* MusicControlButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicControlButton.swift; sourceTree = "<group>"; };
@@ -367,14 +398,30 @@
 			);
 			target = 11F7484E2EC9AABA00F841DB /* BoringNotchXPCHelper */;
 		};
+		DDB6000000000000000000E6 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = DDB6000000000000000000E0 /* SampleNotchExtension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		112FB72F2CCF12CC0015238C /* private */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = private; sourceTree = "<group>"; };
 		11F748502EC9AABA00F841DB /* BoringNotchXPCHelper */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (11F7485C2EC9AABA00F841DB /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = BoringNotchXPCHelper; sourceTree = "<group>"; };
+		DDB6000000000000000000E5 /* SampleNotchExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (DDB6000000000000000000E6 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = SampleNotchExtension; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		DDB6000000000000000000ED /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DDB6000000000000000000EA /* BoringNotchKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		11F7484C2EC9AABA00F841DB /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -669,6 +716,7 @@
 			children = (
 				14CEF4122C5CAED300855D72 /* boringNotch.app */,
 				11F7484F2EC9AABA00F841DB /* BoringNotchXPCHelper.xpc */,
+				DDB6000000000000000000E1 /* SampleNotchExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -695,9 +743,11 @@
 				14CEF4192C5CAED400855D72 /* Assets.xcassets */,
 				14A7E5962C65FD31008C1BE9 /* boring.m4a */,
 				1443E7F42C609E650027C1FC /* Info.plist */,
+				DDB6000000000000000000F3 /* theboringteam.boringnotch.extension.appextensionpoint */,
 				14CEF41E2C5CAED400855D72 /* boringNotch.entitlements */,
 				14CEF41B2C5CAED400855D72 /* Preview Content */,
 				112FB72F2CCF12CC0015238C /* private */,
+				DDB6000000000000000000E5 /* SampleNotchExtension */,
 				DDB6000000000000000000C1 /* debug */,
 				DDB6000000000000000000C4 /* extensionsCore */,
 				11CC44A12CEE614100C7244B /* BoringViewCoordinator.swift */,
@@ -711,8 +761,19 @@
 				DDB6000000000000000000D1 /* NotchFeatureDescriptor.swift */,
 				DDB6000000000000000000D3 /* FeatureRegistry.swift */,
 				DDB6000000000000000000D5 /* BuiltInFeatures.swift */,
+				DDB6000000000000000000C5 /* host */,
 			);
 			path = extensionsCore;
+			sourceTree = "<group>";
+		};
+		DDB6000000000000000000C5 /* host */ = {
+			isa = PBXGroup;
+			children = (
+				DDB6000000000000000000D9 /* NotchExtensionHostManager.swift */,
+				DDB6000000000000000000DB /* RemoteActivityProvider.swift */,
+				DDB6000000000000000000DD /* RemoteSceneView.swift */,
+			);
+			path = host;
 			sourceTree = "<group>";
 		};
 		DDB6000000000000000000C1 /* debug */ = {
@@ -904,6 +965,29 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		DDB6000000000000000000E0 /* SampleNotchExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DDB6000000000000000000EB /* Build configuration list for PBXNativeTarget "SampleNotchExtension" */;
+			buildPhases = (
+				DDB6000000000000000000EC /* Sources */,
+				DDB6000000000000000000ED /* Frameworks */,
+				DDB6000000000000000000EE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				DDB6000000000000000000E5 /* SampleNotchExtension */,
+			);
+			name = SampleNotchExtension;
+			packageProductDependencies = (
+				DDB6000000000000000000E9 /* BoringNotchKit */,
+			);
+			productName = SampleNotchExtension;
+			productReference = DDB6000000000000000000E1 /* SampleNotchExtension.appex */;
+			productType = "com.apple.product-type.extensionkit-extension";
+		};
 		11F7484E2EC9AABA00F841DB /* BoringNotchXPCHelper */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 11F7485D2EC9AABA00F841DB /* Build configuration list for PBXNativeTarget "BoringNotchXPCHelper" */;
@@ -935,11 +1019,13 @@
 				14CEF4102C5CAED300855D72 /* Resources */,
 				B1ECFA062C6FE58A002ACD87 /* Embed Frameworks */,
 				11F748412EC8051E00F841DB /* Embed XPC Services */,
+				DDB6000000000000000000E3 /* Embed ExtensionKit Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				11F7485A2EC9AABA00F841DB /* PBXTargetDependency */,
+				DDB6000000000000000000EF /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				112FB72F2CCF12CC0015238C /* private */,
@@ -958,6 +1044,7 @@
 				111BEA502ECFBF7F0079DD4E /* MacroVisionKit */,
 				111BEA5E2ED07A340079DD4E /* MacroVisionKit */,
 				111BEA6E2ED166E20079DD4E /* MacroVisionKit */,
+				DDB6000000000000000000E7 /* BoringNotchKit */,
 			);
 			productName = dynamicNotch;
 			productReference = 14CEF4122C5CAED300855D72 /* boringNotch.app */;
@@ -1003,6 +1090,7 @@
 				11F748712EC9DA9300F841DB /* XCRemoteSwiftPackageReference "lottie-spm" */,
 				111BE95B2ECD71E10079DD4E /* XCRemoteSwiftPackageReference "AsyncXPCConnection" */,
 				111BEA6D2ED166E20079DD4E /* XCRemoteSwiftPackageReference "MacroVisionKit" */,
+				DDB6000000000000000000F0 /* XCLocalSwiftPackageReference "BoringNotchKit" */,
 			);
 			productRefGroup = 14CEF4132C5CAED300855D72 /* Products */;
 			projectDirPath = "";
@@ -1010,11 +1098,19 @@
 			targets = (
 				14CEF4112C5CAED300855D72 /* boringNotch */,
 				11F7484E2EC9AABA00F841DB /* BoringNotchXPCHelper */,
+				DDB6000000000000000000E0 /* SampleNotchExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		DDB6000000000000000000EE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		11F7484D2EC9AABA00F841DB /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1038,6 +1134,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		DDB6000000000000000000EC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		11F7484B2EC9AABA00F841DB /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1063,6 +1166,9 @@
 				DDB6000000000000000000D4 /* FeatureRegistry.swift in Sources */,
 				DDB6000000000000000000D6 /* BuiltInFeatures.swift in Sources */,
 				DDB6000000000000000000D8 /* ExtensionsSettingsPane.swift in Sources */,
+				DDB6000000000000000000DA /* NotchExtensionHostManager.swift in Sources */,
+				DDB6000000000000000000DC /* RemoteActivityProvider.swift in Sources */,
+				DDB6000000000000000000DE /* RemoteSceneView.swift in Sources */,
 				DDB6000000000000000000B4 /* NotchActivityArbiter.swift in Sources */,
 				DDB6000000000000000000B6 /* ClosedNotchActivityHostView.swift in Sources */,
 				DDB6000000000000000000B8 /* BuiltInActivityProviders.swift in Sources */,
@@ -1194,6 +1300,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		DDB6000000000000000000EF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DDB6000000000000000000E0 /* SampleNotchExtension */;
+			targetProxy = DDB6000000000000000000E4 /* PBXContainerItemProxy */;
+		};
 		11F7485A2EC9AABA00F841DB /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 11F7484E2EC9AABA00F841DB /* BoringNotchXPCHelper */;
@@ -1226,6 +1337,69 @@
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
+		};
+		DDB6000000000000000000F1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = SampleNotchExtension/SampleNotchExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 272;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_DEBUG_DYLIB = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SampleNotchExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sample Notch Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					ExtensionKit,
+					"-framework",
+					SwiftUI,
+				);
+				MARKETING_VERSION = "2.8-beta.0";
+				PRODUCT_BUNDLE_IDENTIFIER = theboringteam.boringnotch.SampleNotchExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		DDB6000000000000000000F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = SampleNotchExtension/SampleNotchExtension.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 272;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SampleNotchExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sample Notch Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					ExtensionKit,
+					"-framework",
+					SwiftUI,
+				);
+				MARKETING_VERSION = "2.8-beta.0";
+				PRODUCT_BUNDLE_IDENTIFIER = theboringteam.boringnotch.SampleNotchExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
 		};
 		11F7485F2EC9AABA00F841DB /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -1511,12 +1685,28 @@
 		};
 /* End XCBuildConfiguration section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		DDB6000000000000000000F0 /* XCLocalSwiftPackageReference "BoringNotchKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = BoringNotchKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCConfigurationList section */
 		11F7485D2EC9AABA00F841DB /* Build configuration list for PBXNativeTarget "BoringNotchXPCHelper" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				11F7485E2EC9AABA00F841DB /* Debug */,
 				11F7485F2EC9AABA00F841DB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DDB6000000000000000000EB /* Build configuration list for PBXNativeTarget "SampleNotchExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DDB6000000000000000000F1 /* Debug */,
+				DDB6000000000000000000F2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -1634,6 +1824,14 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		DDB6000000000000000000E7 /* BoringNotchKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BoringNotchKit;
+		};
+		DDB6000000000000000000E9 /* BoringNotchKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BoringNotchKit;
+		};
 		111BE95C2ECD71E10079DD4E /* AsyncXPCConnection */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 111BE95B2ECD71E10079DD4E /* XCRemoteSwiftPackageReference "AsyncXPCConnection" */;
