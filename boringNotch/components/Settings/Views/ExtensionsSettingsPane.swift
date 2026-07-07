@@ -18,9 +18,11 @@ struct ExtensionsSettingsPane: View {
         Form {
             Section {
                 ForEach(registry.features) { feature in
+                    // Extension settings live in their own sidebar section;
+                    // the gear here only deep-links built-in panes.
                     FeatureRow(
                         feature: feature,
-                        configure: feature.settingsView == nil
+                        configure: (feature.settingsView == nil || !feature.isBuiltIn)
                             ? nil
                             : { configuredFeatureID = feature.id }
                     )

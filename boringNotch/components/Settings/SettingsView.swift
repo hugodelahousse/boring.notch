@@ -60,9 +60,16 @@ private enum SettingsTab: String, CaseIterable, Identifiable {
     }
 }
 
+/// Sidebar selection: a built-in pane or an extension's remote settings pane.
+private enum SettingsSelection: Hashable {
+    case builtin(SettingsTab)
+    case extensionFeature(String)
+}
+
 struct SettingsView: View {
-    @State private var selectedTab: SettingsTab = .general
+    @State private var selection: SettingsSelection = .builtin(.general)
     @State private var accentColorUpdateTrigger = UUID()
+    @ObservedObject private var registry = FeatureRegistry.shared
 
     let updaterController: SPUStandardUpdaterController?
 
@@ -70,12 +77,25 @@ struct SettingsView: View {
         self.updaterController = updaterController
     }
 
+    /// Extension-provided settings panes get their own sidebar section.
+    private var extensionSettingsFeatures: [NotchFeatureDescriptor] {
+        registry.features.filter { !$0.isBuiltIn && $0.settingsView != nil }
+    }
+
     var body: some View {
         NavigationSplitView {
-            List(selection: $selectedTab) {
+            List(selection: $selection) {
                 ForEach(SettingsTab.allCases) { tab in
                     Label(tab.title, systemImage: tab.systemImage)
-                        .tag(tab)
+                        .tag(SettingsSelection.builtin(tab))
+                }
+                if !extensionSettingsFeatures.isEmpty {
+                    Section("Extensions") {
+                        ForEach(extensionSettingsFeatures) { feature in
+                            Label(feature.name, systemImage: feature.icon)
+                                .tag(SettingsSelection.extensionFeature(feature.id))
+                        }
+                    }
                 }
             }
             .listStyle(SidebarListStyle())
@@ -84,6 +104,42 @@ struct SettingsView: View {
             .navigationSplitViewColumnWidth(200)
         } detail: {
             Group {
+                switch selection {
+                case .extensionFeature(let featureID):
+                    if let feature = registry.feature(id: featureID), let settingsView = feature.settingsView {
+                        settingsView()
+                    } else {
+                        // Extension disappeared or withdrew its settings.
+                        GeneralSettings()
+                    }
+                case .builtin(let selectedTab):
+                    builtinPane(selectedTab)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .navigationSplitViewStyle(.balanced)
+        .toolbar(removing: .sidebarToggle)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text("")
+                    .frame(width: 0, height: 0)
+                    .accessibilityHidden(true)
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 700)
+        .background(Color(NSColor.windowBackgroundColor))
+        .tint(.effectiveAccent)
+        .id(accentColorUpdateTrigger)
+        .onReceive(NotificationCenter.default.publisher(for: .accentColorChanged)) { _ in
+            accentColorUpdateTrigger = UUID()
+        }
+    }
+
+    @ViewBuilder
+    private func builtinPane(_ selectedTab: SettingsTab) -> some View {
+        Group {
                 switch selectedTab {
                 case .general:
                     GeneralSettings()
@@ -118,25 +174,6 @@ struct SettingsView: View {
                                 userDriverDelegate: nil))
                     }
                 }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .navigationSplitViewStyle(.balanced)
-        .toolbar(removing: .sidebarToggle)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Text("")
-                    .frame(width: 0, height: 0)
-                    .accessibilityHidden(true)
-            }
-        }
-        .formStyle(.grouped)
-        .frame(width: 700)
-        .background(Color(NSColor.windowBackgroundColor))
-        .tint(.effectiveAccent)
-        .id(accentColorUpdateTrigger)
-        .onReceive(NotificationCenter.default.publisher(for: .accentColorChanged)) { _ in
-            accentColorUpdateTrigger = UUID()
         }
     }
 }
