@@ -118,7 +118,7 @@ struct AlbumArtView: View {
 struct MusicControlsView: View {
     @ObservedObject var musicManager = MusicManager.shared
     @EnvironmentObject var vm: BoringViewModel
-    @ObservedObject var webcamManager = WebcamManager.shared
+    @Environment(\.homeCompactLayout) private var homeCompactLayout
     let horizontalMediaGestureFeedback: CGFloat
     @State private var sliderValue: Double = 0
     @State private var dragging: Bool = false
@@ -240,8 +240,8 @@ struct MusicControlsView: View {
         )
         let padded = slotConfig.padded(to: sanitizedLimit, filler: .none)
         let result = Array(padded.prefix(sanitizedLimit))
-        // If calendar and camera are both visible alongside music, hide the edge slots
-        let shouldHideEdges = Defaults[.showCalendar] && Defaults[.showMirror] && webcamManager.cameraAvailable && vm.isCameraExpanded
+        // If the home layout is compact (calendar and camera both visible), hide the edge slots
+        let shouldHideEdges = homeCompactLayout
         if shouldHideEdges && result.count >= 5 {
             return Array(result.dropFirst().dropLast())
         }
@@ -434,38 +434,77 @@ struct NotchHomeView: View {
             .transition(.opacity)
     }
 
-    private var shouldShowCamera: Bool {
-        Defaults[.showMirror] && webcamManager.cameraAvailable && vm.isCameraExpanded
+    /// The home view is a generic container: it lays out whatever widgets the
+    /// enabled features registered, in registration order.
+    private var widgetContext: HomeWidgetContext {
+        HomeWidgetContext(
+            vm: vm,
+            albumArtNamespace: albumArtNamespace,
+            horizontalMediaGestureFeedback: horizontalMediaGestureFeedback,
+            isHoveringMusicArea: $isHoveringMusicArea
+        )
+    }
+
+    private var visibleWidgets: [NotchHomeWidgetDescriptor] {
+        let ctx = widgetContext
+        return FeatureRegistry.shared.homeWidgets.filter { $0.isVisible(ctx) }
     }
 
     private var mainContent: some View {
-        HStack(alignment: .top, spacing: (shouldShowCamera && Defaults[.showCalendar]) ? 10 : 15) {
-            MusicPlayerView(
-                albumArtNamespace: albumArtNamespace,
-                horizontalMediaGestureFeedback: horizontalMediaGestureFeedback,
-                isHoveringMusicArea: $isHoveringMusicArea
-            )
+        let widgets = visibleWidgets
+        var ctx = widgetContext
+        ctx.visibleWidgetIDs = Set(widgets.map(\.id))
 
-            if Defaults[.showCalendar] {
-                CalendarView()
-                    .frame(width: shouldShowCamera ? 170 : 215)
-                    .onHover { isHovering in
-                        vm.isHoveringCalendar = isHovering
+        return Group {
+            if widgets.isEmpty {
+                EmptyNotchHomeView()
+            } else {
+                HStack(alignment: .top, spacing: widgets.count >= 3 ? 10 : 15) {
+                    ForEach(widgets) { widget in
+                        if let width = widget.width(ctx) {
+                            widget.content(ctx)
+                                .frame(width: width)
+                        } else {
+                            widget.content(ctx)
+                        }
                     }
-                    .environmentObject(vm)
-                    .transition(.opacity)
-            }
-
-            if shouldShowCamera {
-                CameraPreviewView(webcamManager: webcamManager)
-                    .scaledToFit()
-                    .opacity(vm.notchState == .closed ? 0 : 1)
-                    .blur(radius: vm.notchState == .closed ? 20 : 0)
-                    .animation(.interactiveSpring(response: 0.32, dampingFraction: 0.76, blendDuration: 0), value: shouldShowCamera)
+                }
+                .environment(\.homeCompactLayout, ctx.visibleWidgetIDs.contains("mirror.camera")
+                    && ctx.visibleWidgetIDs.contains("calendar.events"))
             }
         }
         .transition(.asymmetric(insertion: .opacity.combined(with: .move(edge: .top)), removal: .opacity))
         .blur(radius: vm.notchState == .closed ? 30 : 0)
+    }
+}
+
+/// Placeholder when no feature contributes a home widget.
+struct EmptyNotchHomeView: View {
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: "puzzlepiece.extension")
+                .font(.title2)
+                .foregroundStyle(.secondary)
+            Text("Nothing here yet")
+                .foregroundStyle(.secondary)
+            Text("Enable features in Settings → Extensions")
+                .font(.caption)
+                .foregroundStyle(.tertiary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// True when the home layout is dense enough (calendar + camera visible) that
+/// widgets should compact their edge controls.
+private struct HomeCompactLayoutKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var homeCompactLayout: Bool {
+        get { self[HomeCompactLayoutKey.self] }
+        set { self[HomeCompactLayoutKey.self] = newValue }
     }
 }
 

@@ -18,10 +18,18 @@ public enum NotchState {
     case open
 }
 
-public enum NotchViews {
-    case home
-    case shelf
+/// Identifies an open-notch tab. String-backed (instead of an enum) so features
+/// and extensions can contribute tabs without editing a shared type.
+public struct NotchTabID: Hashable, RawRepresentable, Codable, Sendable {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+
+    public static let home = NotchTabID(rawValue: "home")
+    public static let shelf = NotchTabID(rawValue: "shelf")
 }
+
+/// Transitional alias: existing code referred to tabs as `NotchViews`.
+public typealias NotchViews = NotchTabID
 
 enum DownloadIndicatorStyle: String, Defaults.Serializable {
     case progress = "Progress"

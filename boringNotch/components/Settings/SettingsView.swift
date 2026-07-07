@@ -12,6 +12,7 @@ import SwiftUIIntrospect
 private enum SettingsTab: String, CaseIterable, Identifiable {
     case general
     case appearance
+    case extensions
     case media
     case calendar
     case osd
@@ -28,6 +29,7 @@ private enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .general: "General"
         case .appearance: "Appearance"
+        case .extensions: "Extensions"
         case .media: "Media"
         case .calendar: "Calendar"
         case .osd: "OSD"
@@ -44,6 +46,7 @@ private enum SettingsTab: String, CaseIterable, Identifiable {
         switch self {
         case .general: "gear"
         case .appearance: "eye"
+        case .extensions: "puzzlepiece.extension"
         case .media: "play.laptopcomputer"
         case .calendar: "calendar"
         case .osd: "dial.medium.fill"
@@ -86,6 +89,8 @@ struct SettingsView: View {
                     GeneralSettings()
                 case .appearance:
                     Appearance()
+                case .extensions:
+                    ExtensionsSettingsPane()
                 case .media:
                     Media()
                 case .calendar:

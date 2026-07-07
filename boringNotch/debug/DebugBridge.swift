@@ -87,13 +87,20 @@ final class DebugBridge {
     // MARK: - Commands
 
     private func handleSelectTab(_ command: [String: Any], seq: String) {
-        switch command["id"] as? String {
-        case "home": BoringViewCoordinator.shared.currentView = .home
-        case "shelf": BoringViewCoordinator.shared.currentView = .shelf
-        default:
-            reply(seq: seq, extra: ["ok": false, "error": "unknown tab"])
+        guard let rawID = command["id"] as? String else {
+            reply(seq: seq, extra: ["ok": false, "error": "need tab id"])
             return
         }
+        let tabID = NotchTabID(rawValue: rawID)
+        guard FeatureRegistry.shared.tab(for: tabID) != nil else {
+            reply(seq: seq, extra: [
+                "ok": false,
+                "error": "unknown tab",
+                "available": FeatureRegistry.shared.visibleTabs.map(\.id.rawValue),
+            ])
+            return
+        }
+        BoringViewCoordinator.shared.currentView = tabID
         reply(seq: seq)
     }
 
@@ -265,7 +272,7 @@ final class DebugBridge {
             "inlineActivity": inlineActivity,
             "belowActivity": belowActivity,
             "notchState": vm.map { String(describing: $0.notchState) } ?? "unknown",
-            "tab": String(describing: coordinator.currentView),
+            "tab": coordinator.currentView.rawValue,
             "sneakPeek": ["show": peek.show, "type": String(describing: peek.type)],
             "expandingView": [
                 "show": coordinator.expandingView.show,

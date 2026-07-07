@@ -320,15 +320,17 @@ struct ContentView: View {
               .zIndex(1)
             if vm.notchState == .open {
                 VStack {
-                    switch coordinator.currentView {
-                    case .home:
-                        NotchHomeView(
-                            albumArtNamespace: albumArtNamespace,
-                            horizontalMediaGestureFeedback: horizontalMediaGestureFeedback,
-                            isHoveringMusicArea: $isHoveringMusicArea
-                        )
-                    case .shelf:
-                        ShelfView()
+                    // Tabs come from the feature registry; unknown/disabled tab
+                    // ids fall back to Home.
+                    let tabContext = NotchTabContext(
+                        albumArtNamespace: albumArtNamespace,
+                        horizontalMediaGestureFeedback: horizontalMediaGestureFeedback,
+                        isHoveringMusicArea: $isHoveringMusicArea
+                    )
+                    if let tab = FeatureRegistry.shared.tab(for: coordinator.currentView) {
+                        tab.content(tabContext)
+                    } else if let home = FeatureRegistry.shared.tab(for: .home) {
+                        home.content(tabContext)
                     }
                 }
                 .transition(

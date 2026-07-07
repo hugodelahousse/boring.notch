@@ -83,6 +83,10 @@
 		11DB267A2EDD0CDF001EA0CF /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11DB26672EDD0CDF001EA0CF /* AboutView.swift */; };
 		11DB267B2EDD0CDF001EA0CF /* CalendarSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11DB266B2EDD0CDF001EA0CF /* CalendarSettingsView.swift */; };
 		11DB267C2EDD0CDF001EA0CF /* OSDSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11DB266D2EDD0CDF001EA0CF /* OSDSettingsView.swift */; };
+		DDB6000000000000000000D2 /* NotchFeatureDescriptor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000D1 /* NotchFeatureDescriptor.swift */; };
+		DDB6000000000000000000D4 /* FeatureRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000D3 /* FeatureRegistry.swift */; };
+		DDB6000000000000000000D6 /* BuiltInFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000D5 /* BuiltInFeatures.swift */; };
+		DDB6000000000000000000D8 /* ExtensionsSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000D7 /* ExtensionsSettingsPane.swift */; };
 		11DB267D2EDD0CDF001EA0CF /* MediaSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11DB266E2EDD0CDF001EA0CF /* MediaSettingsView.swift */; };
 		11EFCD702E8E92D600D0B974 /* ShelfItemViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11EFCD6F2E8E92D600D0B974 /* ShelfItemViewModel.swift */; };
 		11F747CE2EC75CEA00F841DB /* DragPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F747CD2EC75CEA00F841DB /* DragPreviewView.swift */; };
@@ -268,6 +272,10 @@
 		11DB266B2EDD0CDF001EA0CF /* CalendarSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarSettingsView.swift; sourceTree = "<group>"; };
 		11DB266C2EDD0CDF001EA0CF /* GeneralSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralSettingsView.swift; sourceTree = "<group>"; };
 		11DB266D2EDD0CDF001EA0CF /* OSDSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSDSettingsView.swift; sourceTree = "<group>"; };
+		DDB6000000000000000000D1 /* NotchFeatureDescriptor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchFeatureDescriptor.swift; sourceTree = "<group>"; };
+		DDB6000000000000000000D3 /* FeatureRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureRegistry.swift; sourceTree = "<group>"; };
+		DDB6000000000000000000D5 /* BuiltInFeatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuiltInFeatures.swift; sourceTree = "<group>"; };
+		DDB6000000000000000000D7 /* ExtensionsSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionsSettingsPane.swift; sourceTree = "<group>"; };
 		11DB266E2EDD0CDF001EA0CF /* MediaSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaSettingsView.swift; sourceTree = "<group>"; };
 		11DB266F2EDD0CDF001EA0CF /* SettingsHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsHelpers.swift; sourceTree = "<group>"; };
 		11DB26702EDD0CDF001EA0CF /* ShelfSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfSettingsView.swift; sourceTree = "<group>"; };
@@ -542,6 +550,7 @@
 				11DB266B2EDD0CDF001EA0CF /* CalendarSettingsView.swift */,
 				11DB266C2EDD0CDF001EA0CF /* GeneralSettingsView.swift */,
 				11DB266D2EDD0CDF001EA0CF /* OSDSettingsView.swift */,
+				DDB6000000000000000000D7 /* ExtensionsSettingsPane.swift */,
 				11DB266E2EDD0CDF001EA0CF /* MediaSettingsView.swift */,
 				11DB266F2EDD0CDF001EA0CF /* SettingsHelpers.swift */,
 				11DB26702EDD0CDF001EA0CF /* ShelfSettingsView.swift */,
@@ -690,9 +699,20 @@
 				14CEF41B2C5CAED400855D72 /* Preview Content */,
 				112FB72F2CCF12CC0015238C /* private */,
 				DDB6000000000000000000C1 /* debug */,
+				DDB6000000000000000000C4 /* extensionsCore */,
 				11CC44A12CEE614100C7244B /* BoringViewCoordinator.swift */,
 			);
 			path = boringNotch;
+			sourceTree = "<group>";
+		};
+		DDB6000000000000000000C4 /* extensionsCore */ = {
+			isa = PBXGroup;
+			children = (
+				DDB6000000000000000000D1 /* NotchFeatureDescriptor.swift */,
+				DDB6000000000000000000D3 /* FeatureRegistry.swift */,
+				DDB6000000000000000000D5 /* BuiltInFeatures.swift */,
+			);
+			path = extensionsCore;
 			sourceTree = "<group>";
 		};
 		DDB6000000000000000000C1 /* debug */ = {
@@ -1039,6 +1059,10 @@
 				B186543C2C6F49AE000B926A /* ShortcutConstants.swift in Sources */,
 				11A45C792E34E63100CEB175 /* MediaChecker.swift in Sources */,
 				DDB6000000000000000000B2 /* NotchActivity.swift in Sources */,
+				DDB6000000000000000000D2 /* NotchFeatureDescriptor.swift in Sources */,
+				DDB6000000000000000000D4 /* FeatureRegistry.swift in Sources */,
+				DDB6000000000000000000D6 /* BuiltInFeatures.swift in Sources */,
+				DDB6000000000000000000D8 /* ExtensionsSettingsPane.swift in Sources */,
 				DDB6000000000000000000B4 /* NotchActivityArbiter.swift in Sources */,
 				DDB6000000000000000000B6 /* ClosedNotchActivityHostView.swift in Sources */,
 				DDB6000000000000000000B8 /* BuiltInActivityProviders.swift in Sources */,

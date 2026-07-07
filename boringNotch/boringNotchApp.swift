@@ -485,6 +485,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         coordinator.applyOSDSources()
 
         BuiltInActivityProviders.registerAll()
+        BuiltInFeatures.registerAll()
 
         #if DEBUG
         DebugBridge.shared.start(delegate: self)
