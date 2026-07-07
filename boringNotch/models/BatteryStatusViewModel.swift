@@ -165,4 +165,15 @@ class BatteryStatusViewModel: ObservableObject {
         }
     }
 
+    #if DEBUG
+    /// Harness-only: overrides the published battery state with deterministic values.
+    func debugInject(level: Float, isCharging: Bool, isPluggedIn: Bool, isInLowPowerMode: Bool) {
+        self.levelBattery = level
+        self.isCharging = isCharging
+        self.isPluggedIn = isPluggedIn
+        self.isInLowPowerMode = isInLowPowerMode
+        self.lastStatus = .plugged(isPluggedIn)
+    }
+    #endif
+
 }

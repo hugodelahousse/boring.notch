@@ -394,8 +394,19 @@ class BoringViewCoordinator: ObservableObject {
 
     private var expandingViewTask: Task<Void, Never>?
 
+    #if DEBUG
+    /// Harness-only: keeps an injected expanding view visible past its normal auto-hide.
+    var debugSuspendExpandingAutoHide = false
+    #endif
+
     @Published var expandingView: ExpandedItem = .init() {
         didSet {
+            #if DEBUG
+            if debugSuspendExpandingAutoHide {
+                expandingViewTask?.cancel()
+                return
+            }
+            #endif
             if expandingView.show {
                 expandingViewTask?.cancel()
                 let duration: TimeInterval = (expandingView.type == .download ? 2 : 3)
