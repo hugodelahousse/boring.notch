@@ -76,6 +76,18 @@ final class RemoteActivityProvider: NotchLiveActivityProvider {
 
     func chinWidth(_ ctx: NotchRenderContext) -> CGFloat? {
         ctx.vm.closedNotchSize.width + request.leftWidth + request.rightWidth
+            + 2 * liveActivityEdgeMargin
+    }
+
+    /// Same straddle width as the music live activity, so slot content clears
+    /// the hardware notch by the standard edge margin instead of sitting flush
+    /// against (and clipped by) it.
+    func centerContent(_ ctx: NotchRenderContext) -> AnyView? {
+        AnyView(
+            Rectangle()
+                .fill(.black)
+                .frame(width: ctx.vm.closedNotchSize.width - 4 + 2 * liveActivityEdgeMargin)
+        )
     }
 
     func leftContent(_ ctx: NotchRenderContext) -> AnyView {

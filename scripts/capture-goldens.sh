@@ -78,6 +78,9 @@ shot open-shelf
 ctl '{"cmd":"close"}'
 ctl '{"cmd":"music","action":"stop"}'
 
+# Re-enable animations even if earlier steps failed (trap covers set -e exits).
+ctl '{"cmd":"animations","scale":1}'
+
 if [[ "$KEEP" != "--keep-running" ]]; then
     harness_teardown
 fi

@@ -61,6 +61,10 @@ restore_defaults() {
 
 # Deterministic test profile applied on top of the user's defaults (backup first!).
 apply_test_profile() {
+    # Always reset animation controls: a crashed capture run must never leave
+    # the app with animations disabled.
+    defaults write "$BUNDLE_ID" enableOpeningAnimation -bool true
+    defaults write "$BUNDLE_ID" animationSpeedMultiplier -float 1.0
     defaults write "$BUNDLE_ID" firstLaunch -bool false
     defaults write "$BUNDLE_ID" hideFromScreenRecording -bool false   # notch must be capturable
     defaults write "$BUNDLE_ID" showCalendar -bool true
