@@ -11,7 +11,7 @@ import Foundation
 import SwiftUI
 
 @MainActor
-final class NotchActivityArbiter {
+final class NotchActivityArbiter: ObservableObject {
     static let shared = NotchActivityArbiter()
 
     private(set) var providers: [any NotchLiveActivityProvider] = []
@@ -33,6 +33,14 @@ final class NotchActivityArbiter {
         providers.removeAll { $0.id == id }
         lastActivated[id] = nil
         wasActive.remove(id)
+    }
+
+    /// First-party providers piggyback on already-observed state (managers,
+    /// coordinator); remote activities have no observed backing store, so
+    /// their mutations announce themselves here. Callers wrap state changes
+    /// in withAnimation(.smooth) to match the app's original show/hide feel.
+    func remoteActivitiesChanged() {
+        objectWillChange.send()
     }
 
     /// The winning occupant for the chin row of the given window, or nil when

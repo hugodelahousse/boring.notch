@@ -249,7 +249,10 @@ extension ExtensionSession: NotchExtensionHostXPC {
                     }
                 }
                 self.activityProviders[providerID] = provider
-                NotchActivityArbiter.shared.register(provider)
+                withAnimation(.smooth) {
+                    NotchActivityArbiter.shared.register(provider)
+                    NotchActivityArbiter.shared.remoteActivitiesChanged()
+                }
             }
             reply(true)
         }

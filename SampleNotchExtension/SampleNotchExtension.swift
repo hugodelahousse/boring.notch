@@ -2,8 +2,11 @@
 //  SampleNotchExtension.swift
 //  SampleNotchExtension
 //
-//  Reference extension for the boring.notch extension point. Doubles as the
-//  permanent test fixture: a static closed-notch activity and a trivial tab.
+//  Reference extension for the boring.notch extension point: a notch timer.
+//  Idle: renders nothing. Running: a closed-notch countdown activity. The
+//  open-notch tab picks a duration, and pauses/stops a running timer. On
+//  completion a transient notification shows briefly, then everything
+//  collapses back.
 //
 
 import BoringNotchKit
@@ -13,11 +16,6 @@ import SwiftUI
 
 @main
 struct SampleExtension: AppExtension {
-    // Scenes provide remote UI (tab content, activity slots); the inner
-    // configuration accepts the host's UI-less control connection, over which
-    // the extension posts activities and tabs. The extension point declares
-    // EXPresentsUserInterface, so the scene configuration is mandatory — the
-    // system launches these extensions in UI (viewBridgeUI) mode.
     var configuration: AppExtensionSceneConfiguration {
         AppExtensionSceneConfiguration(
             SampleScenes(),
@@ -27,7 +25,7 @@ struct SampleExtension: AppExtension {
 
     init() {
         NotchExtensionControl.shared.onControlConnected {
-            SampleClientHandler.shared.presentInitialContent()
+            SampleClientHandler.shared.controlConnected()
         }
     }
 }
@@ -37,19 +35,19 @@ struct SampleScenes: AppExtensionScene {
     @AppExtensionSceneBuilder
     var body: some AppExtensionScene {
         PrimitiveAppExtensionScene(id: NotchExtensionScenes.activityLeft) {
-            SampleActivityLeftView()
+            EmptyView()
         } onConnection: { connection in
             connection.resume()
             return true
         }
         PrimitiveAppExtensionScene(id: NotchExtensionScenes.activityRight) {
-            SampleActivityRightView()
+            EmptyView()
         } onConnection: { connection in
             connection.resume()
             return true
         }
         PrimitiveAppExtensionScene(id: NotchExtensionScenes.tabMain) {
-            SampleTabView()
+            TimerTabView()
         } onConnection: { connection in
             connection.resume()
             return true
@@ -57,118 +55,255 @@ struct SampleScenes: AppExtensionScene {
     }
 }
 
-/// Receives host callbacks; presents the sample activity once connected.
+/// Host callbacks + one-time tab registration once the control channel is live.
 final class SampleClientHandler: NSObject, NotchExtensionClientXPC, @unchecked Sendable {
     static let shared = SampleClientHandler()
-    private let presentOnce = NSLock()
-    private var didPresent = false
+    private let lock = NSLock()
+    private var didRegister = false
 
-    func presentInitialContent() {
-        presentOnce.lock()
-        let alreadyPresented = didPresent
-        didPresent = true
-        presentOnce.unlock()
-        guard !alreadyPresented else { return }
+    func controlConnected() {
+        lock.lock()
+        let alreadyRegistered = didRegister
+        didRegister = true
+        lock.unlock()
+        guard !alreadyRegistered else { return }
 
-        Task {
-            NotchExtensionControl.shared.registerTabs([
-                NotchTabInfo(
-                    id: "sample.tab",
-                    label: "Sample",
-                    icon: "star.fill"
-                )
-            ])
-            _ = await NotchExtensionControl.shared.presentActivity(
-                NotchActivityRequest(
-                    id: "sample.activity",
-                    priority: .ambient,
-                    rightText: "Sample",
-                    leftSymbol: "star.fill",
-                    prefersDeclarativeRendering: true
-                )
+        NotchExtensionControl.shared.registerTabs([
+            NotchTabInfo(
+                id: "sample.tab",
+                label: "Timer",
+                icon: "timer"
             )
-            await self.notificationLoop()
-        }
-    }
-
-    /// Demo notification stream: a transient higher-priority activity every
-    /// minute with rotating content. Exercises preemption of the persistent
-    /// activity, per-activity expiry, and resurfacing.
-    private func notificationLoop() async {
-        let messages: [(symbol: String, text: String)] = [
-            ("bell.fill", "Ding! A notification"),
-            ("envelope.fill", "You have mail"),
-            ("cloud.rain.fill", "Rain in 10 minutes"),
-            ("bolt.fill", "Build finished"),
-            ("flame.fill", "Server on fire (jk)"),
-        ]
-        var index = 0
-        while true {
-            try? await Task.sleep(for: .seconds(60))
-            let message = messages[index % messages.count]
-            index += 1
-            _ = await NotchExtensionControl.shared.presentActivity(
-                NotchActivityRequest(
-                    id: "sample.notification",
-                    priority: .notification,
-                    durationMs: 5000,
-                    rightText: message.text,
-                    leftSymbol: message.symbol,
-                    prefersDeclarativeRendering: true
-                )
-            )
-        }
+        ])
     }
 
     func hostContextDidChange(_ contextJSON: Data) {
-        presentInitialContent()
+        controlConnected()
     }
 
     func activityDidExpire(_ activityID: String) {}
 }
 
-struct SampleActivityLeftView: View {
-    var body: some View {
-        Image(systemName: "star.fill")
-            .foregroundStyle(.yellow)
+// MARK: - Timer engine
+
+@MainActor
+final class TimerEngine: ObservableObject {
+    static let shared = TimerEngine()
+
+    enum Phase: Equatable {
+        case idle
+        case running
+        case paused
     }
-}
 
-struct SampleActivityRightView: View {
-    var body: some View {
-        Text("Sample")
-            .font(.caption)
-            .foregroundStyle(.white)
+    @Published private(set) var phase: Phase = .idle
+    @Published private(set) var remaining: TimeInterval = 0
+    @Published var selectedMinutes: Int = 5
+
+    private var tickTask: Task<Void, Never>?
+
+    private init() {}
+
+    var remainingLabel: String {
+        let total = max(0, Int(remaining.rounded()))
+        return String(format: "%d:%02d", total / 60, total % 60)
     }
-}
 
-struct SampleTabView: View {
-    @State private var counter = 0
+    func start() {
+        remaining = TimeInterval(selectedMinutes * 60)
+        phase = .running
+        publishActivity()
+        startTicking()
+    }
 
-    var body: some View {
-        VStack(spacing: 10) {
-            Text("Sample extension tab")
-                .font(.headline)
-                .foregroundStyle(.white)
-            Text("Rendered in the extension process")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Button("Clicked \(counter) times") {
-                counter += 1
+    func pause() {
+        guard phase == .running else { return }
+        phase = .paused
+        tickTask?.cancel()
+        publishActivity()
+    }
+
+    func resume() {
+        guard phase == .paused else { return }
+        phase = .running
+        publishActivity()
+        startTicking()
+    }
+
+    func stop() {
+        tickTask?.cancel()
+        phase = .idle
+        remaining = 0
+        NotchExtensionControl.shared.withdrawActivity(id: "sample.timer")
+    }
+
+    private func startTicking() {
+        tickTask?.cancel()
+        tickTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, !Task.isCancelled else { return }
+                self.tick()
             }
-            ScrollView {
-                LazyVStack(alignment: .leading) {
-                    ForEach(0..<200, id: \.self) { index in
-                        Text("Row \(index)")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .frame(height: 60)
         }
-        .padding()
+    }
+
+    private func tick() {
+        guard phase == .running else { return }
+        remaining -= 1
+        if remaining <= 0 {
+            finish()
+        } else {
+            publishActivity()
+        }
+    }
+
+    private func finish() {
+        tickTask?.cancel()
+        phase = .idle
+        remaining = 0
+        Task {
+            NotchExtensionControl.shared.withdrawActivity(id: "sample.timer")
+            // Standard transient notification: shows briefly, then collapses.
+            _ = await NotchExtensionControl.shared.presentActivity(
+                NotchActivityRequest(
+                    id: "sample.timer.done",
+                    priority: .notification,
+                    durationMs: 3000,
+                    rightText: "Timer done!",
+                    leftSymbol: "checkmark.circle.fill",
+                    prefersDeclarativeRendering: true
+                )
+            )
+        }
+    }
+
+    /// Persistent countdown activity, updated once per second.
+    private func publishActivity() {
+        let label = phase == .paused ? "⏸ \(remainingLabel)" : remainingLabel
+        Task {
+            _ = await NotchExtensionControl.shared.presentActivity(
+                NotchActivityRequest(
+                    id: "sample.timer",
+                    priority: .ambient,
+                    rightText: label,
+                    leftSymbol: "timer",
+                    prefersDeclarativeRendering: true
+                )
+            )
+        }
+    }
+}
+
+// MARK: - Tab UI
+
+struct TimerTabView: View {
+    @ObservedObject var engine = TimerEngine.shared
+
+    var body: some View {
+        Group {
+            if engine.phase == .idle {
+                DurationPickerView()
+            } else {
+                RunningTimerView()
+            }
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.black)
+    }
+}
+
+private struct DurationPickerView: View {
+    @ObservedObject var engine = TimerEngine.shared
+    private let presets = [1, 5, 10, 25]
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Text("Start a timer")
+                .font(.headline)
+                .foregroundStyle(.white)
+
+            HStack(spacing: 8) {
+                ForEach(presets, id: \.self) { minutes in
+                    Button {
+                        engine.selectedMinutes = minutes
+                    } label: {
+                        Text("\(minutes)m")
+                            .font(.callout.weight(.medium))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(
+                                Capsule().fill(
+                                    engine.selectedMinutes == minutes
+                                        ? Color.accentColor
+                                        : Color.white.opacity(0.1)
+                                )
+                            )
+                            .foregroundStyle(.white)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            Button {
+                engine.start()
+            } label: {
+                Label("Start \(engine.selectedMinutes) min", systemImage: "play.fill")
+                    .font(.callout.weight(.semibold))
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(Color.accentColor))
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding()
+    }
+}
+
+private struct RunningTimerView: View {
+    @ObservedObject var engine = TimerEngine.shared
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text(engine.remainingLabel)
+                .font(.system(size: 40, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+
+            Text(engine.phase == .paused ? "Paused" : "Running")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            HStack(spacing: 10) {
+                Button {
+                    engine.phase == .paused ? engine.resume() : engine.pause()
+                } label: {
+                    Label(
+                        engine.phase == .paused ? "Resume" : "Pause",
+                        systemImage: engine.phase == .paused ? "play.fill" : "pause.fill"
+                    )
+                    .font(.callout.weight(.medium))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    .background(Capsule().fill(Color.white.opacity(0.12)))
+                    .foregroundStyle(.white)
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    engine.stop()
+                } label: {
+                    Label("Stop", systemImage: "stop.fill")
+                        .font(.callout.weight(.medium))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 7)
+                        .background(Capsule().fill(Color.red.opacity(0.75)))
+                        .foregroundStyle(.white)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding()
     }
 }

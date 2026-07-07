@@ -45,16 +45,23 @@ final class RemoteActivityProvider: NotchLiveActivityProvider {
         }
     }
 
-    /// Re-post: replace payload and restart the expiry clock.
+    /// Re-post: replace payload and restart the expiry clock. Animated like
+    /// the coordinator's original sneak-peek toggles.
     func update(request: NotchActivityRequest) {
-        self.request = request
-        isPresented = true
+        withAnimation(.smooth) {
+            self.request = request
+            isPresented = true
+            NotchActivityArbiter.shared.remoteActivitiesChanged()
+        }
         scheduleExpiry()
     }
 
     func withdraw() {
-        isPresented = false
         expiryTask?.cancel()
+        withAnimation(.smooth) {
+            isPresented = false
+            NotchActivityArbiter.shared.remoteActivitiesChanged()
+        }
     }
 
     private func scheduleExpiry() {
@@ -63,7 +70,10 @@ final class RemoteActivityProvider: NotchLiveActivityProvider {
         expiryTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(durationMs))
             guard !Task.isCancelled, let self else { return }
-            self.isPresented = false
+            withAnimation(.smooth) {
+                self.isPresented = false
+                NotchActivityArbiter.shared.remoteActivitiesChanged()
+            }
             self.onExpire(self.id)
         }
     }
