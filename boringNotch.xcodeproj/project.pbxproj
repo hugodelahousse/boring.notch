@@ -95,6 +95,7 @@
 		11F747CE2EC75CEA00F841DB /* DragPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F747CD2EC75CEA00F841DB /* DragPreviewView.swift */; };
 		11F7485B2EC9AABA00F841DB /* BoringNotchXPCHelper.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = 11F7484F2EC9AABA00F841DB /* BoringNotchXPCHelper.xpc */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		DDB6000000000000000000E2 /* SampleNotchExtension.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000E1 /* SampleNotchExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DDB6000000000000000000F6 /* SampleNotchExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000F5 /* SampleNotchExtension.swift */; };
 		DDB6000000000000000000F4 /* theboringteam.boringnotch.extension.appextensionpoint in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = DDB6000000000000000000F3 /* theboringteam.boringnotch.extension.appextensionpoint */; };
 		DDB6000000000000000000E8 /* BoringNotchKit in Frameworks */ = {isa = PBXBuildFile; productRef = DDB6000000000000000000E7 /* BoringNotchKit */; };
 		DDB6000000000000000000EA /* BoringNotchKit in Frameworks */ = {isa = PBXBuildFile; productRef = DDB6000000000000000000E9 /* BoringNotchKit */; };
@@ -313,6 +314,7 @@
 		11F747CD2EC75CEA00F841DB /* DragPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragPreviewView.swift; sourceTree = "<group>"; };
 		11F7484F2EC9AABA00F841DB /* BoringNotchXPCHelper.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = BoringNotchXPCHelper.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
 		DDB6000000000000000000E1 /* SampleNotchExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = SampleNotchExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		DDB6000000000000000000F5 /* SampleNotchExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleNotchExtension.swift; sourceTree = "<group>"; };
 		DDB6000000000000000000F3 /* theboringteam.boringnotch.extension.appextensionpoint */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = theboringteam.boringnotch.extension.appextensionpoint; sourceTree = "<group>"; };
 		11F748652EC9AC9600F841DB /* BoringNotchXPCHelperProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoringNotchXPCHelperProtocol.swift; sourceTree = "<group>"; };
 		11F748662EC9AC9600F841DB /* XPCHelperClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XPCHelperClient.swift; sourceTree = "<group>"; };
@@ -398,19 +400,19 @@
 			);
 			target = 11F7484E2EC9AABA00F841DB /* BoringNotchXPCHelper */;
 		};
-		DDB6000000000000000000E6 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = DDB6000000000000000000E0 /* SampleNotchExtension */;
-		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		112FB72F2CCF12CC0015238C /* private */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = private; sourceTree = "<group>"; };
 		11F748502EC9AABA00F841DB /* BoringNotchXPCHelper */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (11F7485C2EC9AABA00F841DB /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = BoringNotchXPCHelper; sourceTree = "<group>"; };
-		DDB6000000000000000000E5 /* SampleNotchExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (DDB6000000000000000000E6 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = SampleNotchExtension; sourceTree = "<group>"; };
+		DDB6000000000000000000E5 /* SampleNotchExtension */ = {
+			isa = PBXGroup;
+			children = (
+				DDB6000000000000000000F5 /* SampleNotchExtension.swift */,
+			);
+			path = SampleNotchExtension;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -706,6 +708,7 @@
 				112B0EB62E30DD0F00562D6C /* mediaremote-adapter */,
 				14CEF4142C5CAED300855D72 /* boringNotch */,
 				11F748502EC9AABA00F841DB /* BoringNotchXPCHelper */,
+				DDB6000000000000000000E5 /* SampleNotchExtension */,
 				14CEF4132C5CAED300855D72 /* Products */,
 				14D031EC2C689DB70096E6A1 /* Frameworks */,
 			);
@@ -747,7 +750,6 @@
 				14CEF41E2C5CAED400855D72 /* boringNotch.entitlements */,
 				14CEF41B2C5CAED400855D72 /* Preview Content */,
 				112FB72F2CCF12CC0015238C /* private */,
-				DDB6000000000000000000E5 /* SampleNotchExtension */,
 				DDB6000000000000000000C1 /* debug */,
 				DDB6000000000000000000C4 /* extensionsCore */,
 				11CC44A12CEE614100C7244B /* BoringViewCoordinator.swift */,
@@ -977,9 +979,6 @@
 			);
 			dependencies = (
 			);
-			fileSystemSynchronizedGroups = (
-				DDB6000000000000000000E5 /* SampleNotchExtension */,
-			);
 			name = SampleNotchExtension;
 			packageProductDependencies = (
 				DDB6000000000000000000E9 /* BoringNotchKit */,
@@ -1002,6 +1001,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				11F748502EC9AABA00F841DB /* BoringNotchXPCHelper */,
+				DDB6000000000000000000E5 /* SampleNotchExtension */,
 			);
 			name = BoringNotchXPCHelper;
 			packageProductDependencies = (
@@ -1138,6 +1138,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DDB6000000000000000000F6 /* SampleNotchExtension.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

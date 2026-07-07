@@ -20,26 +20,7 @@ struct SampleExtension: AppExtension {
     // system launches these extensions in UI (viewBridgeUI) mode.
     var configuration: AppExtensionSceneConfiguration {
         AppExtensionSceneConfiguration(
-            AppExtensionSceneGroup {
-                PrimitiveAppExtensionScene(id: NotchExtensionScenes.activityLeft) {
-                    SampleActivityLeftView()
-                } onConnection: { connection in
-                    connection.resume()
-                    return true
-                }
-                PrimitiveAppExtensionScene(id: NotchExtensionScenes.activityRight) {
-                    SampleActivityRightView()
-                } onConnection: { connection in
-                    connection.resume()
-                    return true
-                }
-                PrimitiveAppExtensionScene(id: NotchExtensionScenes.tabMain) {
-                    SampleTabView()
-                } onConnection: { connection in
-                    connection.resume()
-                    return true
-                }
-            },
+            SampleScenes(),
             configuration: NotchExtensionConfiguration(clientHandler: SampleClientHandler.shared)
         )
     }
@@ -47,6 +28,31 @@ struct SampleExtension: AppExtension {
     init() {
         NotchExtensionControl.shared.onControlConnected {
             SampleClientHandler.shared.presentInitialContent()
+        }
+    }
+}
+
+/// The remote scenes this extension offers to the host.
+struct SampleScenes: AppExtensionScene {
+    @AppExtensionSceneBuilder
+    var body: some AppExtensionScene {
+        PrimitiveAppExtensionScene(id: NotchExtensionScenes.activityLeft) {
+            SampleActivityLeftView()
+        } onConnection: { connection in
+            connection.resume()
+            return true
+        }
+        PrimitiveAppExtensionScene(id: NotchExtensionScenes.activityRight) {
+            SampleActivityRightView()
+        } onConnection: { connection in
+            connection.resume()
+            return true
+        }
+        PrimitiveAppExtensionScene(id: NotchExtensionScenes.tabMain) {
+            SampleTabView()
+        } onConnection: { connection in
+            connection.resume()
+            return true
         }
     }
 }
