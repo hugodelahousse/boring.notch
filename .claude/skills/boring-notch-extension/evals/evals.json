@@ -1,0 +1,35 @@
+{
+  "skill_name": "boring-notch-extension",
+  "evals": [
+    {
+      "id": 0,
+      "name": "minimal-hello",
+      "prompt": "In the boring.notch repo, add a new ExtensionKit extension called HelloNotch. It should register one open-notch tab labeled \"Hello\" (SF Symbol icon \"hand.wave\") that shows a \"Hello, notch!\" message, and present a persistent ambient closed-notch activity with the text \"Hi\" and SF Symbol \"hand.wave\". Add the Xcode target to the project and make the extension target build with xcodebuild.",
+      "expected_output": "A HelloNotch/ target directory (Swift + Info.plist + entitlements), the target added to project.pbxproj, and `xcodebuild -target HelloNotch -configuration Debug build` succeeding.",
+      "files": [],
+      "assertions": [
+        {"id": "target-added", "text": "A HelloNotch extensionkit-extension target is added to project.pbxproj (productType com.apple.product-type.extensionkit-extension) and appears in `xcodebuild -list`."},
+        {"id": "builds", "text": "`xcodebuild -project boringNotch.xcodeproj -target HelloNotch -configuration Debug build` exits 0 (BUILD SUCCEEDED)."},
+        {"id": "infoplist-correct", "text": "Info.plist sets EXExtensionPointIdentifier = theboringteam.boringnotch.extension and EXExtensionPrincipalClass = $(PRODUCT_MODULE_NAME).<Type> where <Type> differs from the module name."},
+        {"id": "sdk-usage", "text": "The Swift source uses BoringNotchKit correctly: @main AppExtension, NotchExtensionConfiguration(clientHandler:), a PrimitiveAppExtensionScene for tab.main, registerTabs on control-connect, and presentActivity via NotchExtensionControl."},
+        {"id": "build-settings", "text": "Target build settings include ENABLE_DEBUG_DYLIB=NO (Debug), OTHER_LDFLAGS with ExtensionKit and SwiftUI, a BoringNotchKit package dependency, and classic PBXFileReference sources (not a PBXFileSystemSynchronizedRootGroup)."},
+        {"id": "host-wired", "text": "The appex is added to the host's Embed ExtensionKit Extensions copy phase and a host target dependency is created."}
+      ]
+    },
+    {
+      "id": 1,
+      "name": "coffee-timer",
+      "prompt": "In the boring.notch repo, add a new ExtensionKit extension called CoffeeTimer. It should contribute an open-notch tab with buttons to start a 3, 5, or 10 minute timer; while a timer runs, show a closed-notch countdown activity that the host renders natively (a live ticking countdown); and expose a settings pane with a toggle to play a sound when the timer finishes. Add the Xcode target and make the extension target build with xcodebuild.",
+      "expected_output": "A CoffeeTimer/ target (Swift + Info.plist + entitlements) added to project.pbxproj that builds, using timerEndDate for the host-rendered countdown and a settings.main scene announced via setSettingsSceneAvailable.",
+      "files": [],
+      "assertions": [
+        {"id": "target-added", "text": "A CoffeeTimer extensionkit-extension target is added to project.pbxproj and appears in `xcodebuild -list`."},
+        {"id": "builds", "text": "`xcodebuild -project boringNotch.xcodeproj -target CoffeeTimer -configuration Debug build` exits 0 (BUILD SUCCEEDED)."},
+        {"id": "infoplist-correct", "text": "Info.plist sets the correct EXExtensionPointIdentifier and an EXExtensionPrincipalClass whose type name differs from the module name."},
+        {"id": "native-countdown", "text": "The running-timer activity uses NotchActivityRequest.timerEndDate (host-rendered live countdown) rather than pushing per-second text updates over XPC."},
+        {"id": "settings-scene", "text": "The extension calls setSettingsSceneAvailable() and implements a PrimitiveAppExtensionScene with id NotchExtensionScenes.settingsMain."},
+        {"id": "build-settings", "text": "Target build settings include ENABLE_DEBUG_DYLIB=NO, OTHER_LDFLAGS with ExtensionKit and SwiftUI, a BoringNotchKit dependency, and classic file references."}
+      ]
+    }
+  ]
+}

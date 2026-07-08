@@ -1,0 +1,60 @@
+#!/bin/bash
+# notchctl — send a JSON command to the running dev build's DebugBridge and print the reply.
+# Usage:
+#   notchctl '{"cmd":"open"}'
+#   notchctl --no-reply '{"cmd":"animations","scale":0}'
+# The bridge listens on DistributedNotificationCenter name
+# "theboringteam.boringnotch.debug.command" (JSON travels in the notification *object*,
+# not userInfo — sandbox-safe) and writes replies (echoing "seq") to REPLY_FILE.
+
+set -euo pipefail
+
+BUNDLE_ID="theboringteam.boringnotch"
+NOTE_NAME="$BUNDLE_ID.debug.command"
+REPLY_FILE="$HOME/Library/Containers/$BUNDLE_ID/Data/tmp/notch-debug-reply.json"
+WAIT_REPLY=1
+[[ "${1:-}" == "--no-reply" ]] && { WAIT_REPLY=0; shift; }
+JSON="${1:?usage: notchctl [--no-reply] '<json>'}"
+
+SEQ="$(date +%s)$RANDOM"
+JSON="$(python3 -c '
+import json, sys
+obj = json.loads(sys.argv[1])
+obj["seq"] = sys.argv[2]
+print(json.dumps(obj))
+' "$JSON" "$SEQ")"
+
+# Post via a tiny compiled Swift helper (JXA's ObjC bridge silently fails to deliver
+# this selector). Compiled once, cached in the harness scratch dir.
+SCRATCH="${NOTCH_HARNESS_SCRATCH:-$HOME/.cache/notch-harness}"
+POSTER="$SCRATCH/notch-post"
+if [[ ! -x "$POSTER" ]]; then
+    mkdir -p "$SCRATCH"
+    cat > "$SCRATCH/notch-post.swift" <<'EOF'
+import Foundation
+let args = CommandLine.arguments
+DistributedNotificationCenter.default().postNotificationName(
+    Notification.Name(args[1]), object: args[2], userInfo: nil, deliverImmediately: true)
+EOF
+    swiftc -O -o "$POSTER" "$SCRATCH/notch-post.swift"
+fi
+"$POSTER" "$NOTE_NAME" "$JSON"
+
+if [[ "$WAIT_REPLY" == "1" ]]; then
+    for _ in $(seq 1 30); do   # up to ~3s
+        if [[ -f "$REPLY_FILE" ]] && python3 -c '
+import json, sys
+try:
+    d = json.load(open(sys.argv[1]))
+except Exception:
+    sys.exit(1)
+sys.exit(0 if d.get("seq") == sys.argv[2] else 1)
+' "$REPLY_FILE" "$SEQ"; then
+            cat "$REPLY_FILE"; echo
+            exit 0
+        fi
+        sleep 0.1
+    done
+    echo "[notchctl] no reply for seq=$SEQ (is the DEBUG build running?)" >&2
+    exit 1
+fi
