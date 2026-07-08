@@ -53,6 +53,10 @@ class BoringViewCoordinator: ObservableObject {
     static let shared = BoringViewCoordinator()
 
     @Published var currentView: NotchViews = .home
+    /// Direction of the most recent tab switch (true = moved to a tab further
+    /// right in the strip). Set just before `currentView` changes so the
+    /// open-notch content can slide the matching horizontal way.
+    var lastTabSwitchForward = true
     @Published var helloAnimationRunning: Bool = false
     private var sneakPeekDispatch: DispatchWorkItem?
     private var expandingViewDispatch: DispatchWorkItem?

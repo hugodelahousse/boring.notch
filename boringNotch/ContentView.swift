@@ -326,7 +326,7 @@ struct ContentView: View {
               }
               .zIndex(1)
             if vm.notchState == .open {
-                VStack {
+                ZStack {
                     // Tabs come from the feature registry; unknown/disabled tab
                     // ids fall back to Home.
                     let tabContext = NotchTabContext(
@@ -334,17 +334,33 @@ struct ContentView: View {
                         horizontalMediaGestureFeedback: horizontalMediaGestureFeedback,
                         isHoveringMusicArea: $isHoveringMusicArea
                     )
-                    if let tab = FeatureRegistry.shared.tab(for: coordinator.currentView) {
-                        tab.content(tabContext)
-                    } else if let home = FeatureRegistry.shared.tab(for: .home) {
-                        home.content(tabContext)
+                    // Tag the content with the selected tab id so switching tabs
+                    // is a genuine insert/remove (the registry funnels every tab
+                    // through one AnyView-returning branch, which otherwise
+                    // collapses them to a single identity and defeats the
+                    // transition). A ZStack overlays the outgoing and incoming
+                    // views in the same slot so they push past each other
+                    // horizontally — in a VStack they'd briefly stack and shove
+                    // the content downward. .push(from:) is the built-in paged
+                    // push: the new view slides in from one edge as the old slides
+                    // out the other, in the direction the tabs moved.
+                    Group {
+                        if let tab = FeatureRegistry.shared.tab(for: coordinator.currentView) {
+                            tab.content(tabContext)
+                        } else if let home = FeatureRegistry.shared.tab(for: .home) {
+                            home.content(tabContext)
+                        }
                     }
+                    .id(coordinator.currentView)
+                    // Pure horizontal slide — no scale, no fade. The old view
+                    // slides out one edge as the new slides in from the other,
+                    // in the direction the tabs moved. (.push animated the frame
+                    // in a way that read as a scale / top-origin grow.)
+                    .transition(.asymmetric(
+                        insertion: .move(edge: coordinator.lastTabSwitchForward ? .trailing : .leading),
+                        removal: .move(edge: coordinator.lastTabSwitchForward ? .leading : .trailing)
+                    ))
                 }
-                .transition(
-                    .scale(scale: 0.8, anchor: .top)
-                    .combined(with: .opacity)
-                    .animation(.smooth(duration: 0.35))
-                )
                 .zIndex(1)
                 .allowsHitTesting(vm.notchState == .open)
                 .opacity(gestureProgress != 0 ? 1.0 - min(abs(gestureProgress) * 0.1, 0.3) : 1.0)
