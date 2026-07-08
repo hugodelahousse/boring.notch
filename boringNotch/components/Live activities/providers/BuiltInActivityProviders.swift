@@ -62,18 +62,12 @@ final class InlineOSDActivityProvider: NotchLiveActivityProvider {
     }
 
     func fullView(_ ctx: NotchRenderContext) -> AnyView? {
-        let binding = ctx.coordinator.binding(for: ctx.vm.screenUUID)
-        return AnyView(
-            InlineOSD(
-                type: binding.type,
-                value: binding.value,
-                icon: binding.icon,
-                accent: binding.accent,
-                hoverAnimation: ctx.isHovering,
-                gestureProgress: ctx.gestureProgress
-            )
-            .transition(.opacity)
-        )
+        // Observe the coordinator in a leaf view: subsequent OSD value changes
+        // don't alter ClosedNotchActivityHostView's inputs, so it gets diffed
+        // out and this fullView isn't re-invoked — the display would freeze on
+        // the first value. An observing leaf re-renders on every sneakPeekStates
+        // change regardless of ancestor diffing (same pattern as RemoteSlotView).
+        AnyView(InlineOSDSlot(ctx: ctx))
     }
 }
 
@@ -93,30 +87,63 @@ final class StandardOSDActivityProvider: NotchLiveActivityProvider {
     }
 
     func fullView(_ ctx: NotchRenderContext) -> AnyView? {
-        let coordinator = ctx.coordinator
+        AnyView(StandardOSDSlot(ctx: ctx))
+    }
+}
+
+// MARK: - Observing OSD slots
+//
+// The OSD value lives in BoringViewCoordinator.sneakPeekStates (@Published), but
+// ClosedNotchActivityHostView doesn't observe it and its inputs don't change
+// between value updates, so SwiftUI diffs it out and the provider's fullView is
+// not re-invoked after the first post. These leaves @ObservedObject the
+// coordinator so they re-render on every value change regardless of ancestor
+// diffing (mirrors RemoteSlotView, the fix for the remote-activity freeze).
+
+private struct InlineOSDSlot: View {
+    @ObservedObject var coordinator = BoringViewCoordinator.shared
+    let ctx: NotchRenderContext
+
+    var body: some View {
+        let binding = coordinator.binding(for: ctx.vm.screenUUID)
+        InlineOSD(
+            type: binding.type,
+            value: binding.value,
+            icon: binding.icon,
+            accent: binding.accent,
+            hoverAnimation: ctx.isHovering,
+            gestureProgress: ctx.gestureProgress
+        )
+        .transition(.opacity)
+    }
+}
+
+private struct StandardOSDSlot: View {
+    @ObservedObject var coordinator = BoringViewCoordinator.shared
+    let ctx: NotchRenderContext
+
+    var body: some View {
         let screenUUID = ctx.vm.screenUUID
         let binding = coordinator.binding(for: screenUUID)
-        return AnyView(
-            SystemEventIndicatorModifier(
-                eventType: binding.type,
-                value: binding.value,
-                icon: binding.icon,
-                accent: binding.accent,
-                sendEventBack: { newVal in
-                    switch coordinator.sneakPeekState(for: screenUUID).type {
-                    case .volume:
-                        VolumeManager.shared.setAbsolute(Float32(newVal))
-                    case .brightness:
-                        BrightnessManager.shared.setAbsolute(value: Float32(newVal))
-                    default:
-                        break
-                    }
+        SystemEventIndicatorModifier(
+            eventType: binding.type,
+            value: binding.value,
+            icon: binding.icon,
+            accent: binding.accent,
+            sendEventBack: { newVal in
+                switch coordinator.sneakPeekState(for: screenUUID).type {
+                case .volume:
+                    VolumeManager.shared.setAbsolute(Float32(newVal))
+                case .brightness:
+                    BrightnessManager.shared.setAbsolute(value: Float32(newVal))
+                default:
+                    break
                 }
-            )
-            .padding(.bottom, 10)
-            .padding(.leading, 4)
-            .padding(.trailing, 8)
+            }
         )
+        .padding(.bottom, 10)
+        .padding(.leading, 4)
+        .padding(.trailing, 8)
     }
 }
 
